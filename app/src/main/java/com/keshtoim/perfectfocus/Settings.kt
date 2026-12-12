@@ -33,7 +33,13 @@ internal fun SettingsButton(modifier: Modifier, open: () -> Unit) {
 }
 
 @Composable
-internal fun SettingsScreen(language: String, setLanguage: (String) -> Unit, close: () -> Unit) {
+internal fun SettingsScreen(
+    language: String,
+    setLanguage: (String) -> Unit,
+    back: CardBack,
+    setBack: (CardBack) -> Unit,
+    close: () -> Unit
+) {
     BackHandler(onBack = close)
     val context = LocalContext.current
     var selected by remember { mutableStateOf(LauncherIcon.entries.first { it.enabled(context) }) }
@@ -63,7 +69,20 @@ internal fun SettingsScreen(language: String, setLanguage: (String) -> Unit, clo
                     }
                 }
             }
-            BasicText(copyText(R.string.app_icon), Modifier.padding(top = 28.dp, bottom = 14.dp), label.copy(color = gold))
+            BasicText(copyText(R.string.card_back), Modifier.padding(top = 18.dp, bottom = 10.dp), label.copy(color = gold))
+            Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (item in CardBack.entries) {
+                    val active = item == back
+                    Box(Modifier.weight(1f).aspectRatio(.72f).clip(tile)
+                        .background(if (active) Color(0xff17564b) else Color(0xff09282a))
+                        .border(2.dp, if (active) gold else Color(0xff24605a), tile)
+                        .selectable(active, role = Role.RadioButton) { setBack(item) }
+                        .padding(6.dp), contentAlignment = Alignment.Center) {
+                        PixelArt(item.art, copyText(item.title), Modifier.aspectRatio(101f / 145f).clip(RoundedCornerShape(4.dp)))
+                    }
+                }
+            }
+            BasicText(copyText(R.string.app_icon), Modifier.padding(top = 20.dp, bottom = 14.dp), label.copy(color = gold))
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (icon in LauncherIcon.entries) {
                     val active = selected == icon

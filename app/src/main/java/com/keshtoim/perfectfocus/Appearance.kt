@@ -10,6 +10,13 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import java.util.Locale
 
+internal enum class CardBack(val title: Int, val art: Int) {
+    Eye(R.string.eye, R.drawable.back),
+    Question(R.string.question, R.drawable.back_question),
+    Legend(R.string.legend, R.drawable.back_legend),
+    Smile(R.string.smile, R.drawable.back_smile)
+}
+
 internal val pixelFont = FontFamily(Font(R.font.tiny5))
 private val localStrings = compositionLocalOf<Resources> { error("Нет ресурсов языка") }
 

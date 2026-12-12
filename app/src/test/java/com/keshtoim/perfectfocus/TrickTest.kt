@@ -65,6 +65,28 @@ class TrickTest {
         snapshot("your_card")
     }
 
+    @Test fun independentCardBack(): Unit = with(ui) {
+        onNodeWithContentDescription("Настройки").performClick()
+        onNodeWithContentDescription("Магическая шляпа").assertDoesNotExist()
+        onNodeWithContentDescription("Всевидящее око").assertIsSelected()
+        for ((title, file) in listOf("Загадочная карта" to "Question", "Туз абсурда" to "Smile", "Легендарная карта" to "Legend")) {
+            onNodeWithContentDescription(title).performClick().assertIsSelected()
+            onNodeWithText("Всевидящее око").assertIsSelected()
+            onNodeWithText("←").performClick()
+            onNodeWithContentDescription("Рубашка карты").assertIsDisplayed()
+            snapshot(file)
+            onNodeWithContentDescription("Настройки").performClick()
+        }
+        activityRule.scenario.recreate()
+        onNodeWithContentDescription("Легендарная карта").assertIsSelected()
+        onNodeWithText("EN").performClick()
+        onNodeWithContentDescription("Legendary Card").assertIsSelected()
+        snapshot("settings_en")
+        onNodeWithText("RU").performClick()
+        onNodeWithContentDescription("Легендарная карта").assertIsSelected()
+        snapshot("settings_ru")
+    }
+
     @Test fun flipAndReset(): Unit = with(ui) {
         val button = onNodeWithContentDescription("Перевернуть")
         val back = onNodeWithContentDescription("Рубашка карты")

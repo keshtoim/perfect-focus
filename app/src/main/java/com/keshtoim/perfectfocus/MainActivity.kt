@@ -67,8 +67,17 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolean) -> Unit) {
     var settings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember(context) { context.getSharedPreferences("appearance", android.content.Context.MODE_PRIVATE) }
+    var back by remember {
+        val saved = prefs.getString("card_back", null)
+        mutableStateOf(CardBack.entries.firstOrNull { it.name == saved } ?: CardBack.Eye)
+    }
     if (settings) {
-        SettingsScreen(language, setLanguage) { settings = false }
+        SettingsScreen(language, setLanguage, back, setBack = {
+            back = it
+            prefs.edit().putString("card_back", it.name).apply()
+        }) { settings = false }
         return
     }
     var revealed by remember { mutableStateOf(false) }
@@ -114,7 +123,7 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolea
             if (front) {
                 CardText(copyText(R.string.reveal), Color.Black, width.value * .15f)
             } else {
-                PixelArt(R.drawable.back, copyText(R.string.card_back), Modifier.fillMaxSize())
+                PixelArt(back.art, copyText(R.string.card_back), Modifier.fillMaxSize())
                 Canvas(Modifier.fillMaxSize()) {
                     val x = ((phase.value * 3f % 6.2831855f) - 1f) * size.width
                     drawRect(Brush.linearGradient(listOf(Color.Transparent, Color(0x42fff6d1), Color.Transparent),
@@ -138,7 +147,7 @@ private fun CardText(text: String, color: Color, size: Float, uppercase: Boolean
 }
 
 @Composable
-private fun PixelArt(id: Int, description: String, modifier: Modifier) {
+internal fun PixelArt(id: Int, description: String, modifier: Modifier) {
     Image(ImageBitmap.imageResource(id), description, modifier,
         contentScale = ContentScale.FillBounds, filterQuality = FilterQuality.None)
 }
