@@ -29,7 +29,7 @@ class TrickTest {
     @Test fun flipAndReset(): Unit = with(ui) {
         val button = onNodeWithContentDescription("Перевернуть")
         val back = onNodeWithContentDescription("Рубашка карты")
-        val front = onNodeWithText("Твоя карта")
+        val front = onNodeWithContentDescription("Твоя карта")
         back.assertIsDisplayed()
         front.assertDoesNotExist()
         snapshot("back")

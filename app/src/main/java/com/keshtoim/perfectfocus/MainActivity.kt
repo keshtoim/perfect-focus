@@ -13,7 +13,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicText
+
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,9 +23,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.TextStyle
+
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -99,7 +99,7 @@ private fun Trick(play: (Boolean) -> Unit) {
             shadowElevation = 16.dp.toPx()
         }.background(Color.White), contentAlignment = Alignment.Center) {
             if (front) {
-                BasicText("Твоя карта", style = TextStyle(color = Color.Black, fontSize = (width.value * .108f).sp))
+                PixelArt(R.drawable.reveal, "Твоя карта", Modifier.fillMaxWidth(.78f).aspectRatio(59f / 8f))
             } else {
                 PixelArt(R.drawable.back, "Рубашка карты", Modifier.fillMaxSize())
                 Canvas(Modifier.fillMaxSize()) {
