@@ -143,7 +143,7 @@ private fun CardText(text: String, color: Color, size: Float, uppercase: Boolean
     val density = androidx.compose.ui.platform.LocalDensity.current
     BasicText(if (uppercase) text.uppercase() else text,
         Modifier.clearAndSetSemantics { contentDescription = text },
-        style = TextStyle(fontFamily = if (uppercase) headingFont else pixelFont, color = color, fontSize = with(density) { size.dp.toSp() }))
+        style = TextStyle(fontFamily = pixelFont, color = color, fontSize = with(density) { size.dp.toSp() }))
 }
 
 @Composable
