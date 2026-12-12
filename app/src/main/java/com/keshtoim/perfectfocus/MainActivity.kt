@@ -58,6 +58,11 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun Trick(play: (Boolean) -> Unit) {
+    var settings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (settings) {
+        SettingsScreen { settings = false }
+        return
+    }
     var revealed by remember { mutableStateOf(false) }
     val turn = remember { Animatable(0f) }
     LaunchedEffect(revealed) {
@@ -110,6 +115,7 @@ private fun Trick(play: (Boolean) -> Unit) {
             }
         }
         if (!revealed && turn.value == 0f) {
+            SettingsButton(Modifier.align(Alignment.TopEnd).displayCutoutPadding().padding(16.dp)) { settings = true }
             FlipButton(Modifier.offset(y = width * .82f).width(width * .86f)) { revealed = true }
         }
     }

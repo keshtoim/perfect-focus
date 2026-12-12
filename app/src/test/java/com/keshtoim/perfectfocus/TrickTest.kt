@@ -26,6 +26,29 @@ class TrickTest {
         }
     }
 
+    @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    @Test fun narrowSettings(): Unit = with(ui) {
+        onNodeWithContentDescription("Настройки").performClick()
+        onNodeWithText("Туз абсурда").performScrollTo().performClick().assertIsSelected()
+        snapshot("narrow")
+    }
+
+    @Test fun chooseIconAndRecreate(): Unit = with(ui) {
+        onNodeWithContentDescription("Настройки").performClick()
+        onNodeWithText("Всевидящее око").assertIsSelected()
+        onNodeWithText("Магическая шляпа").performClick()
+        runOnIdle { check(LauncherIcon.Hat.enabled(activity)) }
+        activityRule.scenario.recreate()
+        onNodeWithText("Магическая шляпа").assertIsSelected()
+        snapshot("settings")
+        onNodeWithText("←").performClick()
+        onNodeWithContentDescription("Перевернуть").assertIsDisplayed()
+        onNodeWithContentDescription("Настройки").performClick()
+        onNodeWithText("Магическая шляпа").assertIsSelected()
+        runOnIdle { activity.onBackPressedDispatcher.onBackPressed() }
+        onNodeWithContentDescription("Рубашка карты").assertIsDisplayed()
+    }
+
     @Test fun flipAndReset(): Unit = with(ui) {
         val button = onNodeWithContentDescription("Перевернуть")
         val back = onNodeWithContentDescription("Рубашка карты")
@@ -36,6 +59,7 @@ class TrickTest {
         button.performClick()
         mainClock.advanceTimeBy(900)
         button.assertDoesNotExist()
+        onNodeWithContentDescription("Настройки").assertDoesNotExist()
         back.assertDoesNotExist()
         front.assertIsDisplayed()
         snapshot("front")
