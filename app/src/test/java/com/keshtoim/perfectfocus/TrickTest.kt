@@ -49,6 +49,22 @@ class TrickTest {
         onNodeWithContentDescription("Рубашка карты").assertIsDisplayed()
     }
 
+    @Test fun languageSurvivesRecreation(): Unit = with(ui) {
+        onNodeWithContentDescription("Настройки").performClick()
+        onNodeWithText("EN").performClick()
+        onNodeWithText("Settings").assertIsDisplayed()
+        activityRule.scenario.recreate()
+        onNodeWithText("EN").assertIsSelected()
+        onNodeWithText("Magic Hat").performScrollTo().assertIsDisplayed()
+        onNodeWithText("←").performScrollTo().performClick()
+        onNodeWithContentDescription("Card back").assertIsDisplayed()
+        snapshot("english")
+        onNodeWithContentDescription("Flip").performClick()
+        mainClock.advanceTimeBy(900)
+        onNodeWithContentDescription("Your card").assertIsDisplayed()
+        snapshot("your_card")
+    }
+
     @Test fun flipAndReset(): Unit = with(ui) {
         val button = onNodeWithContentDescription("Перевернуть")
         val back = onNodeWithContentDescription("Рубашка карты")

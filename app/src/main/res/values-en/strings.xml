@@ -1,0 +1,16 @@
+<resources>
+    <string name="eye">All-Seeing Eye</string>
+    <string name="question">Mystery Card</string>
+    <string name="hat">Magic Hat</string>
+    <string name="legend">Legendary Card</string>
+    <string name="smile">Ace of Absurdity</string>
+    <string name="settings">Settings</string>
+    <string name="language">Language</string>
+    <string name="app_icon">App icon</string>
+    <string name="back">Back</string>
+    <string name="card_back">Card back</string>
+    <string name="flip">Flip</string>
+    <string name="reveal">Your card</string>
+    <string name="error_icon">Could not change the icon. Please try again.</string>
+    <string name="delay_icon">The home screen icon may take a moment to update.</string>
+</resources>

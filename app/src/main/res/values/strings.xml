@@ -1,0 +1,16 @@
+<resources>
+    <string name="eye">Всевидящее око</string>
+    <string name="question">Загадочная карта</string>
+    <string name="hat">Магическая шляпа</string>
+    <string name="legend">Легендарная карта</string>
+    <string name="smile">Туз абсурда</string>
+    <string name="settings">Настройки</string>
+    <string name="language">Язык</string>
+    <string name="app_icon">Иконка приложения</string>
+    <string name="back">Назад</string>
+    <string name="card_back">Рубашка карты</string>
+    <string name="flip">Перевернуть</string>
+    <string name="reveal">Твоя карта</string>
+    <string name="error_icon">Не удалось изменить иконку. Попробуйте ещё раз.</string>
+    <string name="delay_icon">Иконка на рабочем столе может обновиться с задержкой.</string>
+</resources>

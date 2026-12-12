@@ -4,12 +4,12 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager.*
 
-internal enum class LauncherIcon(val title: String, val art: Int, private val alias: String) {
-    Eye("Всевидящее око", R.drawable.art_eye, "LauncherEye"),
-    Question("Загадочная карта", R.drawable.art_question, "LauncherQuestion"),
-    Hat("Магическая шляпа", R.drawable.art_hat, "LauncherHat"),
-    Legend("Легендарная карта", R.drawable.art_legend, "LauncherLegend"),
-    Smile("Туз абсурда", R.drawable.art_smile, "LauncherSmile");
+internal enum class LauncherIcon(val title: Int, val art: Int, private val alias: String) {
+    Eye(R.string.eye, R.drawable.art_eye, "LauncherEye"),
+    Question(R.string.question, R.drawable.art_question, "LauncherQuestion"),
+    Hat(R.string.hat, R.drawable.art_hat, "LauncherHat"),
+    Legend(R.string.legend, R.drawable.art_legend, "LauncherLegend"),
+    Smile(R.string.smile, R.drawable.art_smile, "LauncherSmile");
 
     fun component(context: Context) = ComponentName(context, "${context.packageName}.$alias")
 

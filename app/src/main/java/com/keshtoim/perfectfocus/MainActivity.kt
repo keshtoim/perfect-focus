@@ -24,6 +24,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.Role
 
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 
 import androidx.core.view.WindowCompat
@@ -46,7 +50,11 @@ class MainActivity : ComponentActivity() {
         val snap = sounds.load(this, R.raw.snap, 1)
         val paper = sounds.load(this, R.raw.paper, 1)
         setContent {
-            Trick { click -> sounds.play(if (click) snap else paper, 1f, 1f, 1, 0, 1f) }
+            Appearance { language, setLanguage ->
+                Trick(language, setLanguage) { click ->
+                    sounds.play(if (click) snap else paper, 1f, 1f, 1, 0, 1f)
+                }
+            }
         }
     }
 
@@ -57,10 +65,10 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Trick(play: (Boolean) -> Unit) {
+private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolean) -> Unit) {
     var settings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     if (settings) {
-        SettingsScreen { settings = false }
+        SettingsScreen(language, setLanguage) { settings = false }
         return
     }
     var revealed by remember { mutableStateOf(false) }
@@ -104,9 +112,9 @@ private fun Trick(play: (Boolean) -> Unit) {
             shadowElevation = 16.dp.toPx()
         }.background(Color.White), contentAlignment = Alignment.Center) {
             if (front) {
-                PixelArt(R.drawable.reveal, "Твоя карта", Modifier.fillMaxWidth(.78f).aspectRatio(59f / 8f))
+                CardText(copyText(R.string.reveal), Color.Black, width.value * .15f)
             } else {
-                PixelArt(R.drawable.back, "Рубашка карты", Modifier.fillMaxSize())
+                PixelArt(R.drawable.back, copyText(R.string.card_back), Modifier.fillMaxSize())
                 Canvas(Modifier.fillMaxSize()) {
                     val x = ((phase.value * 3f % 6.2831855f) - 1f) * size.width
                     drawRect(Brush.linearGradient(listOf(Color.Transparent, Color(0x42fff6d1), Color.Transparent),
@@ -119,6 +127,14 @@ private fun Trick(play: (Boolean) -> Unit) {
             FlipButton(Modifier.offset(y = width * .82f).width(width * .86f)) { revealed = true }
         }
     }
+}
+
+@Composable
+private fun CardText(text: String, color: Color, size: Float, uppercase: Boolean = false) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    BasicText(if (uppercase) text.uppercase() else text,
+        Modifier.clearAndSetSemantics { contentDescription = text },
+        style = TextStyle(fontFamily = pixelFont, color = color, fontSize = with(density) { size.dp.toSp() }))
 }
 
 @Composable
@@ -137,7 +153,9 @@ private fun FlipButton(modifier: Modifier, flip: () -> Unit) {
         Box(Modifier.offset(y = if (pressed) 6.dp else 0.dp).fillMaxWidth().height(55.dp)
             .background(Color(0xffe54146), shape).border(2.dp, Color(0xffff7760), shape),
             contentAlignment = Alignment.Center) {
-            PixelArt(R.drawable.label, "Перевернуть", Modifier.fillMaxWidth(.78f).aspectRatio(65f / 7f))
+            BoxWithConstraints {
+                CardText(copyText(R.string.flip), Color(0xfffffae1), minOf(28f, maxWidth.value * .12f), true)
+            }
         }
     }
 }
