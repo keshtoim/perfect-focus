@@ -17,7 +17,9 @@ internal enum class CardBack(val title: Int, val art: Int) {
     Smile(R.string.smile, R.drawable.back_smile)
 }
 
-internal val pixelFont = FontFamily(Font(R.font.tiny5))
+internal val pixelFont = FontFamily(Font(R.font.pixelify_medium))
+internal val interfaceFont = FontFamily(Font(R.font.play_regular))
+internal val headingFont = FontFamily(Font(R.font.play_bold))
 private val localStrings = compositionLocalOf<Resources> { error("Нет ресурсов языка") }
 
 @Composable

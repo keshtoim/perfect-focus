@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.sp
 private val cream = Color(0xfffff4d6)
 private val gold = Color(0xffffcd64)
 private val tile = RoundedCornerShape(12.dp)
-private val label = TextStyle(color = cream, fontSize = 20.sp, fontFamily = pixelFont)
+private val label = TextStyle(color = cream, fontSize = 18.sp, lineHeight = 23.sp, fontFamily = interfaceFont)
 
 @Composable
 internal fun SettingsButton(modifier: Modifier, open: () -> Unit) {
@@ -54,11 +54,11 @@ internal fun SettingsScreen(
                     BasicText("←", style = label.copy(fontSize = 26.sp))
                 }
                 Spacer(Modifier.width(16.dp))
-                BasicText(copyText(R.string.settings), style = label.copy(fontSize = 32.sp))
+                BasicText(copyText(R.string.settings), style = label.copy(fontFamily = headingFont, fontSize = 28.sp, lineHeight = 34.sp))
             }
             Row(Modifier.fillMaxWidth().padding(top = 16.dp).selectableGroup(),
                 verticalAlignment = Alignment.CenterVertically) {
-                BasicText(copyText(R.string.language), Modifier.weight(1f), label.copy(color = gold))
+                BasicText(copyText(R.string.language), Modifier.weight(1f), label.copy(color = gold, fontFamily = headingFont))
                 for (code in listOf("ru", "en")) {
                     val active = code == language
                     Box(Modifier.padding(start = 6.dp).size(58.dp, 48.dp).clip(tile)
@@ -69,7 +69,7 @@ internal fun SettingsScreen(
                     }
                 }
             }
-            BasicText(copyText(R.string.card_back), Modifier.padding(top = 18.dp, bottom = 10.dp), label.copy(color = gold))
+            BasicText(copyText(R.string.card_back), Modifier.padding(top = 18.dp, bottom = 10.dp), label.copy(color = gold, fontFamily = headingFont))
             Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (item in CardBack.entries) {
                     val active = item == back
@@ -82,7 +82,7 @@ internal fun SettingsScreen(
                     }
                 }
             }
-            BasicText(copyText(R.string.app_icon), Modifier.padding(top = 20.dp, bottom = 14.dp), label.copy(color = gold))
+            BasicText(copyText(R.string.app_icon), Modifier.padding(top = 20.dp, bottom = 14.dp), label.copy(color = gold, fontFamily = headingFont))
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (icon in LauncherIcon.entries) {
                     val active = selected == icon
@@ -108,7 +108,7 @@ internal fun SettingsScreen(
             }
             BasicText(if (failed) copyText(R.string.error_icon)
                 else copyText(R.string.delay_icon),
-                Modifier.padding(top = 16.dp), label.copy(fontSize = 17.sp, color = if (failed) gold else Color(0xffb2cfc5)))
+                Modifier.padding(top = 16.dp), label.copy(fontSize = 16.sp, lineHeight = 21.sp, color = if (failed) gold else Color(0xffd2e5de)))
         }
     }
 }

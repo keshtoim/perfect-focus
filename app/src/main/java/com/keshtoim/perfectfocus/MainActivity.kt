@@ -121,7 +121,7 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolea
             shadowElevation = 16.dp.toPx()
         }.background(Color.White), contentAlignment = Alignment.Center) {
             if (front) {
-                CardText(copyText(R.string.reveal), Color.Black, width.value * .15f)
+                CardText(copyText(R.string.reveal), Color.Black, width.value * .14f)
             } else {
                 PixelArt(back.art, copyText(R.string.card_back), Modifier.fillMaxSize())
                 Canvas(Modifier.fillMaxSize()) {
@@ -143,7 +143,7 @@ private fun CardText(text: String, color: Color, size: Float, uppercase: Boolean
     val density = androidx.compose.ui.platform.LocalDensity.current
     BasicText(if (uppercase) text.uppercase() else text,
         Modifier.clearAndSetSemantics { contentDescription = text },
-        style = TextStyle(fontFamily = pixelFont, color = color, fontSize = with(density) { size.dp.toSp() }))
+        style = TextStyle(fontFamily = if (uppercase) headingFont else pixelFont, color = color, fontSize = with(density) { size.dp.toSp() }))
 }
 
 @Composable
@@ -163,7 +163,7 @@ private fun FlipButton(modifier: Modifier, flip: () -> Unit) {
             .background(Color(0xffe54146), shape).border(2.dp, Color(0xffff7760), shape),
             contentAlignment = Alignment.Center) {
             BoxWithConstraints {
-                CardText(copyText(R.string.flip), Color(0xfffffae1), minOf(28f, maxWidth.value * .12f), true)
+                CardText(copyText(R.string.flip), Color(0xfffffae1), minOf(26f, maxWidth.value * .115f), true)
             }
         }
     }
