@@ -25,9 +25,11 @@ import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.Role
 
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 import androidx.core.view.WindowCompat
@@ -73,10 +75,14 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolea
         val saved = prefs.getString("card_back", null)
         mutableStateOf(CardBack.entries.firstOrNull { it.name == saved } ?: CardBack.Eye)
     }
+    var cardText by remember { mutableStateOf(prefs.getString("card_text", null).orEmpty()) }
     if (settings) {
         SettingsScreen(language, setLanguage, back, setBack = {
             back = it
             prefs.edit().putString("card_back", it.name).apply()
+        }, cardText = cardText, setCardText = {
+            cardText = it
+            prefs.edit().putString("card_text", it.trim().ifEmpty { null }).apply()
         }) { settings = false }
         return
     }
@@ -121,7 +127,18 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolea
             shadowElevation = 16.dp.toPx()
         }.background(Color.White), contentAlignment = Alignment.Center) {
             if (front) {
-                CardText(copyText(R.string.reveal), Color.Black, width.value * .14f)
+                if (cardText.isBlank()) {
+                    CardText(copyText(R.string.reveal), Color.Black, width.value * .14f)
+                } else {
+                    val message = cardText.trim()
+                    val sizing = with(androidx.compose.ui.platform.LocalDensity.current) {
+                        TextAutoSize.StepBased((width * .04f).toSp(), (width * .14f).toSp())
+                    }
+                    BasicText(message, Modifier.padding(width * .06f)
+                        .clearAndSetSemantics { contentDescription = message },
+                        style = TextStyle(fontFamily = pixelFont, color = Color.Black, textAlign = TextAlign.Center),
+                        autoSize = sizing)
+                }
             } else {
                 PixelArt(back.art, copyText(R.string.card_back), Modifier.fillMaxSize())
                 Canvas(Modifier.fillMaxSize()) {

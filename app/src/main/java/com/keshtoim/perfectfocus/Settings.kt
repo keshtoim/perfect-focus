@@ -7,14 +7,18 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,6 +42,8 @@ internal fun SettingsScreen(
     setLanguage: (String) -> Unit,
     back: CardBack,
     setBack: (CardBack) -> Unit,
+    cardText: String,
+    setCardText: (String) -> Unit,
     close: () -> Unit
 ) {
     BackHandler(onBack = close)
@@ -69,6 +75,7 @@ internal fun SettingsScreen(
                     }
                 }
             }
+            CardTextField(cardText, setCardText)
             BasicText(copyText(R.string.card_back), Modifier.padding(top = 18.dp, bottom = 10.dp), label.copy(color = gold))
             Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (item in CardBack.entries) {
@@ -111,4 +118,25 @@ internal fun SettingsScreen(
                 Modifier.padding(top = 16.dp), label.copy(fontSize = 16.sp, lineHeight = 21.sp, color = if (failed) gold else Color(0xffd2e5de)))
         }
     }
+}
+
+@Composable
+private fun CardTextField(value: String, onChange: (String) -> Unit) {
+    val title = copyText(R.string.card_text)
+    val limit = 80
+    Row(Modifier.padding(top = 18.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        BasicText(title, Modifier.weight(1f), label.copy(color = gold))
+        BasicText("${value.length}/$limit", style = label.copy(fontSize = 16.sp))
+    }
+    BasicTextField(value, onValueChange = {
+        if (it.length <= limit) onChange(it.replace('\n', ' ').replace('\r', ' '))
+    }, modifier = Modifier.fillMaxWidth().clip(tile).background(Color(0xff09282a))
+        .border(2.dp, Color(0xff24605a), tile).semantics { contentDescription = title }
+        .padding(14.dp), textStyle = label, cursorBrush = SolidColor(gold), singleLine = true,
+        decorationBox = { input ->
+            Box {
+                if (value.isEmpty()) BasicText(copyText(R.string.reveal), style = label.copy(color = cream.copy(alpha = .65f)))
+                input()
+            }
+        })
 }

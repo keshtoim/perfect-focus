@@ -8,6 +8,7 @@
     <string name="language">Language</string>
     <string name="app_icon">App icon</string>
     <string name="back">Back</string>
+    <string name="card_text">Card text</string>
     <string name="card_back">Card back</string>
     <string name="flip">Flip</string>
     <string name="reveal">Your card</string>

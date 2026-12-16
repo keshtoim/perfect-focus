@@ -87,6 +87,32 @@ class TrickTest {
         snapshot("settings_ru")
     }
 
+    @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    @Test fun customCardText(): Unit = with(ui) {
+        val message = "Я знал, что ты выберешь именно эту карту!"
+        onNodeWithContentDescription("Настройки").performClick()
+        onNode(hasSetTextAction()).performTextInput(message)
+        onNodeWithText("EN").performScrollTo().performClick()
+        activityRule.scenario.recreate()
+        onNode(hasSetTextAction()).assertTextContains(message)
+        onNodeWithText("←").performScrollTo().performClick()
+        onNodeWithContentDescription("Flip").performClick()
+        mainClock.advanceTimeBy(900)
+        onNodeWithContentDescription(message).assertIsDisplayed()
+        snapshot("custom_card")
+    }
+
+    @Test fun clearCardText(): Unit = with(ui) {
+        onNodeWithContentDescription("Настройки").performClick()
+        onNode(hasSetTextAction()).performTextInput("Туз")
+        onNode(hasSetTextAction()).performTextClearance()
+        onNodeWithText("EN").performClick()
+        onNodeWithText("←").performClick()
+        onNodeWithContentDescription("Flip").performClick()
+        mainClock.advanceTimeBy(900)
+        onNodeWithContentDescription("Your card").assertIsDisplayed()
+    }
+
     @Test fun flipAndReset(): Unit = with(ui) {
         val button = onNodeWithContentDescription("Перевернуть")
         val back = onNodeWithContentDescription("Рубашка карты")

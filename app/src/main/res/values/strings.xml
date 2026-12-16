@@ -8,6 +8,7 @@
     <string name="language">Язык</string>
     <string name="app_icon">Иконка приложения</string>
     <string name="back">Назад</string>
+    <string name="card_text">Надпись на карте</string>
     <string name="card_back">Рубашка карты</string>
     <string name="flip">Перевернуть</string>
     <string name="reveal">Твоя карта</string>
