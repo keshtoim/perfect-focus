@@ -17,7 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
+import android.view.HapticFeedbackConstants
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -51,12 +51,11 @@ class MainActivity : ComponentActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             hide(WindowInsetsCompat.Type.systemBars())
         }
-        val snap = sounds.load(this, R.raw.snap, 1)
-        val paper = sounds.load(this, R.raw.paper, 1)
+        val clips = listOf(R.raw.snap, R.raw.paper, R.raw.roll).associateWith { sounds.load(this, it, 1) }
         setContent {
             Appearance { language, setLanguage ->
-                Trick(language, setLanguage) { click ->
-                    sounds.play(if (click) snap else paper, 1f, 1f, 1, 0, 1f)
+                Trick(language, setLanguage) { clip ->
+                    sounds.play(clips.getValue(clip), 1f, 1f, 1, 0, 1f)
                 }
             }
         }
@@ -69,7 +68,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolean) -> Unit) {
+private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -> Unit) {
     var settings by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("appearance", android.content.Context.MODE_PRIVATE) }
@@ -103,12 +102,23 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolea
         revealed = true
     }
     val turn = remember { Animatable(0f) }
+    val lift = remember { Animatable(0f) }
+    val view = androidx.compose.ui.platform.LocalView.current
     LaunchedEffect(revealed) {
         if (revealed || turn.value != 0f) {
-            if (revealed) play(true)
+            val sound = options[Feature.Sound]
+            val vibrate = options[Feature.Haptics]
+            if (revealed && options[Feature.Pause]) {
+                if (sound) play(R.raw.roll)
+                lift.animateTo(1f, tween(1000))
+            }
+            if (revealed && sound) play(R.raw.snap)
+            if (vibrate) view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             turn.animateTo(.5f, tween(310, easing = FastOutLinearInEasing))
-            play(false)
+            if (sound) play(R.raw.paper)
             turn.animateTo(if (revealed) 1f else 0f, tween(380, easing = LinearOutSlowInEasing))
+            lift.snapTo(0f)
+            if (vibrate) view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         }
     }
     val phase = rememberInfiniteTransition(label = "Стол").animateFloat(
@@ -132,10 +142,13 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolea
             val progress = turn.value
             val idle = 1f - progress
             cameraDistance = 14f * density
-            rotationY = 180f * (progress - if (front) 1f else 0f)
+            val dissolve = options.effect == RevealEffect.Smoke || options.effect == RevealEffect.Pixels
+            if (dissolve) alpha = abs(1f - progress * 2f)
+            else rotationY = 180f * (progress - if (front) 1f else 0f)
             rotationZ = idle * (1.8f * sin(phase.value * 4) - 2f)
             translationY = idle * (-width.toPx() * .18f + 5.dp.toPx() * cos(phase.value * 5))
-            scaleX = 1f + .09f * sin(PI.toFloat() * progress)
+            translationY -= width.toPx() * .12f * lift.value * idle
+            scaleX = 1f + .09f * sin(PI.toFloat() * progress) + .08f * lift.value * idle
             scaleY = scaleX
             shape = RoundedCornerShape(width * .055f)
             clip = true
@@ -157,6 +170,7 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolea
                 CardArt(back, options.photo, phase, options.animated)
             }
         }
+        RevealOverlay(options.effect, turn.value, Modifier.width(width).aspectRatio(101f / 145f))
         if (!revealed && turn.value == 0f) {
             SettingsButton(Modifier.align(Alignment.TopEnd).displayCutoutPadding().padding(16.dp)) { settings = true }
             FlipButton(Modifier.offset(y = width * .82f).width(width * .86f), ::flip)

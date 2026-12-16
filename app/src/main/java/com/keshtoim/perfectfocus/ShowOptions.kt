@@ -24,7 +24,28 @@ internal enum class Paint(val title: Int, val color: Color) {
     val dark get() = this == Black || this == Red || this == Blue
 }
 
+internal enum class Feature(val title: Int, val initial: Boolean) {
+    Pause(R.string.pause, false), Sound(R.string.sound, true), Haptics(R.string.haptics, true)
+}
+
 internal class ShowOptions(private val prefs: SharedPreferences) {
+    private val flags = mutableStateMapOf<Feature, Boolean>().apply {
+        for (feature in Feature.entries) put(feature, prefs.getBoolean(feature.name, feature.initial))
+    }
+    operator fun get(feature: Feature) = flags.getValue(feature)
+    operator fun set(feature: Feature, enabled: Boolean) {
+        flags[feature] = enabled
+        prefs.edit().putBoolean(feature.name, enabled).apply()
+    }
+
+    var effect by mutableStateOf(choice("effect", RevealEffect.Classic))
+        private set
+
+    fun selectEffect(value: RevealEffect) {
+        effect = value
+        prefs.edit().putString("effect", value.name).apply()
+    }
+
     var photo by mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null)
     var animated by mutableStateOf(prefs.getBoolean("animated", true))
         private set

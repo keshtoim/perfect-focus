@@ -128,6 +128,25 @@ internal fun SettingsScreen(
                 contentAlignment = Alignment.Center) {
                 BasicText(cardText.ifBlank { copyText(R.string.reveal) }, style = label.copy(color = options.ink.color))
             }
+            Heading(R.string.effects)
+            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (pair in RevealEffect.entries.chunked(2)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        for (effect in pair) {
+                            val active = effect == options.effect
+                            Box(Modifier.weight(1f).heightIn(min = 50.dp).clip(tile)
+                                .background(if (active) gold else Color(0xff09282a))
+                                .selectable(active, role = Role.RadioButton) { options.selectEffect(effect) }
+                                .padding(6.dp), contentAlignment = Alignment.Center) {
+                                BasicText(copyText(effect.title), style = label.copy(color = if (active) Color(0xff09282a) else cream))
+                            }
+                        }
+                    }
+                }
+            }
+            for (feature in Feature.entries) {
+                Toggle(feature.title, options[feature]) { options[feature] = it }
+            }
             Heading(R.string.app_icon)
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (icon in LauncherIcon.entries) {

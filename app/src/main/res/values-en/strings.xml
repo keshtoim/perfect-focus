@@ -35,4 +35,12 @@
     <string name="loading_photo">Loading…</string>
     <string name="photo_error">Could not open this photo. Try another.</string>
     <string name="animate_back">Animate card backs</string>
+    <string name="effects">Flip effect</string>
+    <string name="classic">Classic</string>
+    <string name="pixels">Pixels</string>
+    <string name="smoke">Smoke</string>
+    <string name="flash">Flash</string>
+    <string name="pause">Pause with drumroll</string>
+    <string name="sound">Sounds</string>
+    <string name="haptics">Haptic feedback</string>
 </resources>

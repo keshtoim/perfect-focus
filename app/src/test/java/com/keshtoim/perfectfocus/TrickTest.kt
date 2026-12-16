@@ -113,6 +113,35 @@ class TrickTest {
         onNodeWithContentDescription("Your card").assertIsDisplayed()
     }
 
+    @Test fun effectsAndPause(): Unit = with(ui) {
+        for ((index, title) in listOf("Пиксели", "Дым", "Вспышка").withIndex()) {
+            onNodeWithContentDescription("Настройки").performClick()
+            onNodeWithText(title).performScrollTo().performClick().assertIsSelected()
+            if (index == 0) {
+                onNodeWithText("Пауза с барабанной дробью").performScrollTo().performClick()
+                onNodeWithText("Звуки").performScrollTo().performClick()
+                onNodeWithText("Виброотклик").performScrollTo().performClick()
+                activityRule.scenario.recreate()
+                onNodeWithText(title).assertIsSelected()
+                onNodeWithText("Звуки").assertIsOff()
+                onNodeWithText("Виброотклик").assertIsOff()
+            }
+            onNodeWithText("←").performScrollTo().performClick()
+            onNodeWithContentDescription("Перевернуть").assertIsDisplayed()
+            mainClock.autoAdvance = false
+            onNodeWithContentDescription("Перевернуть").performClick()
+            mainClock.advanceTimeBy(800)
+            onNodeWithContentDescription("Рубашка карты").assertIsDisplayed()
+            onNodeWithContentDescription("Перевернуть").assertDoesNotExist()
+            mainClock.advanceTimeBy(560)
+            snapshot("effect$index")
+            mainClock.advanceTimeBy(600)
+            mainClock.autoAdvance = true
+            onNodeWithContentDescription("Твоя карта").assertIsDisplayed()
+            activityRule.scenario.recreate()
+        }
+    }
+
     @Test fun galleryBack(): Unit = with(ui) {
         onNodeWithContentDescription("Настройки").performClick()
         onNodeWithText("Анимация рубашек").performClick().assertIsOff()

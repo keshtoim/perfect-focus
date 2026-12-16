@@ -35,4 +35,12 @@
     <string name="loading_photo">Загрузка…</string>
     <string name="photo_error">Не удалось открыть фото. Выберите другое.</string>
     <string name="animate_back">Анимация рубашек</string>
+    <string name="effects">Эффект переворота</string>
+    <string name="classic">Классика</string>
+    <string name="pixels">Пиксели</string>
+    <string name="smoke">Дым</string>
+    <string name="flash">Вспышка</string>
+    <string name="pause">Пауза с барабанной дробью</string>
+    <string name="sound">Звуки</string>
+    <string name="haptics">Виброотклик</string>
 </resources>
