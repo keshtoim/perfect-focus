@@ -145,8 +145,13 @@ internal fun SettingsScreen(
                 }
             }
             for (feature in Feature.entries) {
+                if (feature == Feature.Shake && context.accelerometer() == null) {
+                    BasicText(copyText(R.string.no_sensor), Modifier.padding(vertical = 8.dp), label.copy(fontSize = 16.sp))
+                    continue
+                }
                 Toggle(feature.title, options[feature]) { options[feature] = it }
             }
+            BasicText(copyText(R.string.stage_help), style = label.copy(fontSize = 16.sp, color = Color(0xffd2e5de)))
             Heading(R.string.app_icon)
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (icon in LauncherIcon.entries) {

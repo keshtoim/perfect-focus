@@ -43,4 +43,8 @@
     <string name="pause">Пауза с барабанной дробью</string>
     <string name="sound">Звуки</string>
     <string name="haptics">Виброотклик</string>
+    <string name="shake">Переворот встряхиванием</string>
+    <string name="no_sensor">Встряхивание недоступно: нет акселерометра.</string>
+    <string name="stage">Режим выступления</string>
+    <string name="stage_help">Кнопки скроются. Коснитесь рубашки, чтобы перевернуть карту. Удерживайте лицевую сторону для сброса, а рубашку для входа в настройки.</string>
 </resources>

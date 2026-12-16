@@ -97,11 +97,15 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
     }
     var revealed by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
+    val turn = remember { Animatable(0f) }
+    val stage = options[Feature.Stage]
+    val ready = !revealed && turn.value == 0f
     fun flip() {
+        if (revealed || settings || turn.value != 0f) return
         message = options.drawMessage(cardText)
         revealed = true
     }
-    val turn = remember { Animatable(0f) }
+    if (ready && options[Feature.Shake]) ShakeToFlip(::flip)
     val lift = remember { Animatable(0f) }
     val view = androidx.compose.ui.platform.LocalView.current
     LaunchedEffect(revealed) {
@@ -137,7 +141,12 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
                 }
                 if (released == null) revealed = false
             }
-        } else Modifier
+        } else if (stage && ready) Modifier.combinedClickable(
+            interactionSource = null, indication = null, role = Role.Button,
+            onClickLabel = copyText(R.string.flip), onClick = ::flip,
+            onLongClickLabel = copyText(R.string.settings), onLongClick = { settings = true },
+            hapticFeedbackEnabled = options[Feature.Haptics]
+        ) else Modifier
         Box(Modifier.width(width).aspectRatio(101f / 145f).then(hold).graphicsLayer {
             val progress = turn.value
             val idle = 1f - progress
@@ -171,7 +180,7 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
             }
         }
         RevealOverlay(options.effect, turn.value, Modifier.width(width).aspectRatio(101f / 145f))
-        if (!revealed && turn.value == 0f) {
+        if (ready && !stage) {
             SettingsButton(Modifier.align(Alignment.TopEnd).displayCutoutPadding().padding(16.dp)) { settings = true }
             FlipButton(Modifier.offset(y = width * .82f).width(width * .86f), ::flip)
         }

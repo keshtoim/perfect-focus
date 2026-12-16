@@ -25,7 +25,8 @@ internal enum class Paint(val title: Int, val color: Color) {
 }
 
 internal enum class Feature(val title: Int, val initial: Boolean) {
-    Pause(R.string.pause, false), Sound(R.string.sound, true), Haptics(R.string.haptics, true)
+    Pause(R.string.pause, false), Sound(R.string.sound, true), Haptics(R.string.haptics, true),
+    Shake(R.string.shake, false), Stage(R.string.stage, false)
 }
 
 internal class ShowOptions(private val prefs: SharedPreferences) {

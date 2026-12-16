@@ -113,6 +113,53 @@ class TrickTest {
         onNodeWithContentDescription("Your card").assertIsDisplayed()
     }
 
+    @Test fun stageControls(): Unit = with(ui) {
+        onNodeWithContentDescription("Настройки").performClick()
+        onNodeWithText("Режим выступления").performScrollTo().performClick()
+        onNodeWithText("←").performScrollTo().performClick()
+        activityRule.scenario.recreate()
+        onNodeWithContentDescription("Настройки").assertDoesNotExist()
+        onNodeWithContentDescription("Перевернуть").assertDoesNotExist()
+        val back = onNodeWithContentDescription("Рубашка карты")
+        back.assertIsDisplayed()
+        snapshot("stage")
+        back.performClick()
+        mainClock.advanceTimeBy(900)
+        onNodeWithContentDescription("Твоя карта").performTouchInput { down(center) }
+        mainClock.advanceTimeBy(2000)
+        onRoot().performTouchInput { up() }
+        back.performTouchInput { down(center) }
+        mainClock.advanceTimeBy(1000)
+        onRoot().performTouchInput { up() }
+        onNodeWithText("Режим выступления").performScrollTo().assertIsOn().performClick()
+        onNodeWithText("←").performScrollTo().performClick()
+        onNodeWithContentDescription("Перевернуть").assertIsDisplayed()
+    }
+
+    @Test fun shakeOnlyWhenReady(): Unit = with(ui) {
+        val manager = org.robolectric.Shadows.shadowOf(activity.getSystemService(android.hardware.SensorManager::class.java)!!)
+        val type = android.hardware.Sensor.TYPE_ACCELEROMETER
+        val sensor = org.robolectric.shadows.ShadowSensor.newInstance(type)
+        manager.addSensor(sensor)
+        fun sample(time: Long, force: Float) = runOnIdle {
+            val event = org.robolectric.shadows.ShadowSensorManager.createSensorEvent(3, type)
+            event.timestamp = time * 1_000_000L
+            event.values[0] = force
+            manager.sendSensorEventToListeners(event, sensor)
+        }
+        onNodeWithContentDescription("Настройки").performClick()
+        onNodeWithText("Переворот встряхиванием").performScrollTo().performClick().assertIsOn()
+        check(manager.listeners.isEmpty())
+        onNodeWithText("←").performScrollTo().performClick()
+        sample(100, 29f)
+        sample(140, 9f)
+        onNodeWithContentDescription("Перевернуть").assertIsDisplayed()
+        sample(255, -28f)
+        mainClock.advanceTimeBy(900)
+        onNodeWithContentDescription("Твоя карта").assertIsDisplayed()
+        check(manager.listeners.isEmpty())
+    }
+
     @Test fun effectsAndPause(): Unit = with(ui) {
         for ((index, title) in listOf("Пиксели", "Дым", "Вспышка").withIndex()) {
             onNodeWithContentDescription("Настройки").performClick()

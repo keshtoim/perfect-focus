@@ -43,4 +43,8 @@
     <string name="pause">Pause with drumroll</string>
     <string name="sound">Sounds</string>
     <string name="haptics">Haptic feedback</string>
+    <string name="shake">Shake to flip</string>
+    <string name="no_sensor">Shake unavailable: no accelerometer.</string>
+    <string name="stage">Performance mode</string>
+    <string name="stage_help">Hides the buttons. Tap the card back to flip. Hold the face to reset or hold the back to open settings.</string>
 </resources>
