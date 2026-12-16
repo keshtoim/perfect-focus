@@ -14,4 +14,20 @@
     <string name="reveal">Your card</string>
     <string name="error_icon">Could not change the icon. Please try again.</string>
     <string name="delay_icon">The home screen icon may take a moment to update.</string>
+    <string name="save_message">+ Add to list</string>
+    <string name="remove_message">Remove</string>
+    <string name="shuffle">Random message from list</string>
+    <string name="table_title">Table background</string>
+    <string name="felt">Green felt</string>
+    <string name="casino">Burgundy casino</string>
+    <string name="mystic">Mystic violet</string>
+    <string name="wood">Dark wood</string>
+    <string name="ink">Text color</string>
+    <string name="paper">Card face</string>
+    <string name="black_ink">Black</string>
+    <string name="white_paper">White</string>
+    <string name="ruby">Ruby</string>
+    <string name="indigo">Indigo</string>
+    <string name="ivory">Cream</string>
+    <string name="mint">Mint</string>
 </resources>

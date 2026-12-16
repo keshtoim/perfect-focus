@@ -36,12 +36,12 @@ class TrickTest {
     @Test fun chooseIconAndRecreate(): Unit = with(ui) {
         onNodeWithContentDescription("Настройки").performClick()
         onNodeWithText("Всевидящее око").assertIsSelected()
-        onNodeWithText("Магическая шляпа").performClick()
+        onNodeWithText("Магическая шляпа").performScrollTo().performClick()
         runOnIdle { check(LauncherIcon.Hat.enabled(activity)) }
         activityRule.scenario.recreate()
         onNodeWithText("Магическая шляпа").assertIsSelected()
         snapshot("settings")
-        onNodeWithText("←").performClick()
+        onNodeWithText("←").performScrollTo().performClick()
         onNodeWithContentDescription("Перевернуть").assertIsDisplayed()
         onNodeWithContentDescription("Настройки").performClick()
         onNodeWithText("Магическая шляпа").assertIsSelected()
@@ -111,6 +111,27 @@ class TrickTest {
         onNodeWithContentDescription("Flip").performClick()
         mainClock.advanceTimeBy(900)
         onNodeWithContentDescription("Your card").assertIsDisplayed()
+    }
+
+    @Test fun messageListAndColors(): Unit = with(ui) {
+        onNodeWithContentDescription("Настройки").performClick()
+        for (item in listOf("Туз", "Дама")) {
+            onNode(hasSetTextAction()).performTextReplacement(item)
+            onNodeWithText("+ В список").performClick()
+        }
+        onNodeWithText("Случайная надпись из списка").performClick()
+        onNodeWithContentDescription("Тёмное дерево").performScrollTo().performClick()
+        onNodeWithContentDescription("Лицевая сторона: Индиго").performScrollTo().performClick()
+        activityRule.scenario.recreate()
+        onNodeWithContentDescription("Цвет текста: Белый").assertIsSelected()
+        onNodeWithContentDescription("Тёмное дерево").assertIsSelected()
+        onNodeWithContentDescription("Удалить: Дама").performScrollTo().performClick()
+        onNodeWithText("Случайная надпись из списка").assertIsOn()
+        onNodeWithText("←").performScrollTo().performClick()
+        onNodeWithContentDescription("Перевернуть").performClick()
+        mainClock.advanceTimeBy(900)
+        onNodeWithContentDescription("Туз").assertIsDisplayed()
+        snapshot("wood")
     }
 
     @Test fun flipAndReset(): Unit = with(ui) {

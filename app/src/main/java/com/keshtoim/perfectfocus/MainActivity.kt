@@ -76,8 +76,9 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolea
         mutableStateOf(CardBack.entries.firstOrNull { it.name == saved } ?: CardBack.Eye)
     }
     var cardText by remember { mutableStateOf(prefs.getString("card_text", null).orEmpty()) }
+    val options = remember(prefs) { ShowOptions(prefs) }
     if (settings) {
-        SettingsScreen(language, setLanguage, back, setBack = {
+        SettingsScreen(language, setLanguage, options, back, setBack = {
             back = it
             prefs.edit().putString("card_back", it.name).apply()
         }, cardText = cardText, setCardText = {
@@ -87,6 +88,11 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolea
         return
     }
     var revealed by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("") }
+    fun flip() {
+        message = options.drawMessage(cardText)
+        revealed = true
+    }
     val turn = remember { Animatable(0f) }
     LaunchedEffect(revealed) {
         if (revealed || turn.value != 0f) {
@@ -100,7 +106,7 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolea
         0f, 2f * PI.toFloat(), infiniteRepeatable(tween(18000, easing = LinearEasing)), label = "Волна"
     )
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xff05332e)), contentAlignment = Alignment.Center) {
-        Felt(phase)
+        TableArt(options.table, Modifier.fillMaxSize(), phase)
         val width = minOf(maxWidth * .71f, maxHeight * .42f, 340.dp)
         val front = turn.value >= .5f
         val hold = if (revealed && turn.value == 1f) Modifier.pointerInput(Unit) {
@@ -125,18 +131,17 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolea
             shape = RoundedCornerShape(width * .055f)
             clip = true
             shadowElevation = 16.dp.toPx()
-        }.background(Color.White), contentAlignment = Alignment.Center) {
+        }.background(if (front) options.paper.color else Color.White), contentAlignment = Alignment.Center) {
             if (front) {
-                if (cardText.isBlank()) {
-                    CardText(copyText(R.string.reveal), Color.Black, width.value * .14f)
+                if (message.isBlank()) {
+                    CardText(copyText(R.string.reveal), options.ink.color, width.value * .14f)
                 } else {
-                    val message = cardText.trim()
                     val sizing = with(androidx.compose.ui.platform.LocalDensity.current) {
                         TextAutoSize.StepBased((width * .04f).toSp(), (width * .14f).toSp())
                     }
                     BasicText(message, Modifier.padding(width * .06f)
                         .clearAndSetSemantics { contentDescription = message },
-                        style = TextStyle(fontFamily = pixelFont, color = Color.Black, textAlign = TextAlign.Center),
+                        style = TextStyle(fontFamily = pixelFont, color = options.ink.color, textAlign = TextAlign.Center),
                         autoSize = sizing)
                 }
             } else {
@@ -150,7 +155,7 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolea
         }
         if (!revealed && turn.value == 0f) {
             SettingsButton(Modifier.align(Alignment.TopEnd).displayCutoutPadding().padding(16.dp)) { settings = true }
-            FlipButton(Modifier.offset(y = width * .82f).width(width * .86f)) { revealed = true }
+            FlipButton(Modifier.offset(y = width * .82f).width(width * .86f), ::flip)
         }
     }
 }
@@ -183,21 +188,5 @@ private fun FlipButton(modifier: Modifier, flip: () -> Unit) {
                 CardText(copyText(R.string.flip), Color(0xfffffae1), minOf(26f, maxWidth.value * .115f), true)
             }
         }
-    }
-}
-
-@Composable
-private fun Felt(phase: State<Float>) {
-    Canvas(Modifier.fillMaxSize()) {
-        val t = phase.value
-        val w = size.width
-        val h = size.height
-        for (i in 0..5) {
-            val a = t + i * 2.4f
-            val center = Offset(w * (.5f + .56f * cos(a)), h * (.5f + .48f * sin(a * 2)))
-            val color = if (i % 2 == 0) Color(0x99109277) else Color(0xb4001726)
-            drawRect(Brush.radialGradient(listOf(color, Color.Transparent), center, w * .93f))
-        }
-        for (y in 0..h.toInt() step 5) drawLine(Color(0x19000b12), Offset(0f, y.toFloat()), Offset(w, y.toFloat()))
     }
 }

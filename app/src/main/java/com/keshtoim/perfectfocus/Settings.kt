@@ -5,6 +5,7 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
@@ -40,6 +41,7 @@ internal fun SettingsButton(modifier: Modifier, open: () -> Unit) {
 internal fun SettingsScreen(
     language: String,
     setLanguage: (String) -> Unit,
+    options: ShowOptions,
     back: CardBack,
     setBack: (CardBack) -> Unit,
     cardText: String,
@@ -75,7 +77,8 @@ internal fun SettingsScreen(
                     }
                 }
             }
-            CardTextField(cardText, setCardText)
+            CardTextField(cardText) { options.randomize(false); setCardText(it) }
+            Messages(options, cardText, setCardText)
             BasicText(copyText(R.string.card_back), Modifier.padding(top = 18.dp, bottom = 10.dp), label.copy(color = gold))
             Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (item in CardBack.entries) {
@@ -89,7 +92,33 @@ internal fun SettingsScreen(
                     }
                 }
             }
-            BasicText(copyText(R.string.app_icon), Modifier.padding(top = 20.dp, bottom = 14.dp), label.copy(color = gold))
+            Heading(R.string.table_title)
+            Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (table in Table.entries) {
+                    Choice(copyText(table.title), options.table == table, { options.selectTable(table) }) {
+                        TableArt(table, Modifier.fillMaxSize())
+                    }
+                }
+            }
+            for (text in listOf(true, false)) {
+                Heading(if (text) R.string.ink else R.string.paper)
+                Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    for (paint in Paint.entries) {
+                        val active = paint == (if (text) options.ink else options.paper)
+                        Choice(copyText(if (text) R.string.ink else R.string.paper) + ": " + copyText(paint.title), active,
+                            { options.selectColor(text, paint) }) {
+                            Box(Modifier.fillMaxSize().background(paint.color), contentAlignment = Alignment.Center) {
+                                if (active) BasicText("✓", style = label.copy(color = if (paint.dark) cream else Color.Black))
+                            }
+                        }
+                    }
+                }
+            }
+            Box(Modifier.padding(top = 12.dp).fillMaxWidth().background(options.paper.color, tile).padding(14.dp),
+                contentAlignment = Alignment.Center) {
+                BasicText(cardText.ifBlank { copyText(R.string.reveal) }, style = label.copy(color = options.ink.color))
+            }
+            Heading(R.string.app_icon)
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (icon in LauncherIcon.entries) {
                     val active = selected == icon
@@ -116,6 +145,54 @@ internal fun SettingsScreen(
             BasicText(if (failed) copyText(R.string.error_icon)
                 else copyText(R.string.delay_icon),
                 Modifier.padding(top = 16.dp), label.copy(fontSize = 16.sp, lineHeight = 21.sp, color = if (failed) gold else Color(0xffd2e5de)))
+        }
+    }
+}
+
+@Composable
+private fun Heading(id: Int) {
+    BasicText(copyText(id), Modifier.padding(top = 18.dp, bottom = 10.dp), label.copy(color = gold))
+}
+
+@Composable
+private fun RowScope.Choice(title: String, active: Boolean, select: () -> Unit, content: @Composable () -> Unit) {
+    Box(Modifier.weight(1f).height(54.dp).clip(tile).border(2.dp, if (active) gold else Color(0xff24605a), tile)
+        .semantics { contentDescription = title }.selectable(active, role = Role.RadioButton, onClick = select)
+        .padding(5.dp).clip(RoundedCornerShape(7.dp))) { content() }
+}
+
+@Composable
+private fun Toggle(id: Int, checked: Boolean, change: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(tile).toggleable(checked, role = Role.Switch, onValueChange = change),
+        verticalAlignment = Alignment.CenterVertically) {
+        BasicText(copyText(id), Modifier.weight(1f).padding(end = 8.dp), label)
+        Box(Modifier.size(46.dp, 26.dp).background(if (checked) gold else Color(0xff24605a), tile).padding(4.dp),
+            contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart) {
+            Box(Modifier.size(18.dp).background(if (checked) Color(0xff09282a) else cream, tile))
+        }
+    }
+}
+
+@Composable
+private fun Messages(options: ShowOptions, value: String, select: (String) -> Unit) {
+    val text = value.trim()
+    if (text.isNotBlank() && text !in options.messages) {
+        BasicText(copyText(R.string.save_message), Modifier.clip(tile).clickable(role = Role.Button) {
+            options.updateMessages(options.messages + text)
+        }.padding(vertical = 14.dp), label.copy(color = gold))
+    }
+    if (options.messages.isEmpty()) return
+    Toggle(R.string.shuffle, options.shuffle, options::randomize)
+    for (item in options.messages) {
+        Row(Modifier.padding(bottom = 5.dp).background(Color(0xff09282a), tile), verticalAlignment = Alignment.CenterVertically) {
+            BasicText(item, Modifier.weight(1f).selectable(item == text && !options.shuffle) {
+                options.randomize(false)
+                select(item)
+            }.padding(12.dp), label.copy(color = if (item == text && !options.shuffle) gold else cream))
+            val remove = copyText(R.string.remove_message) + ": " + item
+            Box(Modifier.size(48.dp).semantics { contentDescription = remove }.clickable(role = Role.Button) {
+                options.updateMessages(options.messages - item)
+            }, contentAlignment = Alignment.Center) { BasicText("×", style = label) }
         }
     }
 }

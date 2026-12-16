@@ -1,0 +1,98 @@
+package com.keshtoim.perfectfocus
+
+import android.content.SharedPreferences
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import kotlin.math.*
+
+internal enum class Table(val title: Int, val base: Color, val light: Color, val shade: Color) {
+    Felt(R.string.felt, Color(0xff05332e), Color(0x99109277), Color(0xb4001726)),
+    Casino(R.string.casino, Color(0xff581329), Color(0x99de424f), Color(0xb4240419)),
+    Mystic(R.string.mystic, Color(0xff321256), Color(0x999455e5), Color(0xb4090829)),
+    Wood(R.string.wood, Color(0xff42251c), Color(0x99b66436), Color(0xb4170906))
+}
+
+internal enum class Paint(val title: Int, val color: Color) {
+    Black(R.string.black_ink, Color.Black), Red(R.string.ruby, Color(0xff911632)),
+    Blue(R.string.indigo, Color(0xff182871)), White(R.string.white_paper, Color.White),
+    Cream(R.string.ivory, Color(0xffffe6a3)), Mint(R.string.mint, Color(0xffa6f8da));
+
+    val dark get() = this == Black || this == Red || this == Blue
+}
+
+internal class ShowOptions(private val prefs: SharedPreferences) {
+    private inline fun <reified T : Enum<T>> choice(key: String, fallback: T): T =
+        enumValues<T>().firstOrNull { it.name == prefs.getString(key, null) } ?: fallback
+
+    var table by mutableStateOf(choice("table", Table.Felt))
+        private set
+    var ink by mutableStateOf(choice("ink", Paint.Black))
+        private set
+    var paper by mutableStateOf(choice("paper", Paint.White))
+        private set
+    var messages by mutableStateOf(prefs.getStringSet("messages", null).orEmpty().sorted())
+        private set
+    var shuffle by mutableStateOf(prefs.getBoolean("shuffle", false) && messages.isNotEmpty())
+        private set
+
+    fun selectTable(value: Table) {
+        table = value
+        prefs.edit().putString("table", value.name).apply()
+    }
+
+    fun selectColor(text: Boolean, value: Paint) {
+        if (text) {
+            if (value.dark == paper.dark) paper = ink
+            ink = value
+        } else {
+            if (value.dark == ink.dark) ink = paper
+            paper = value
+        }
+        prefs.edit().putString("ink", ink.name).putString("paper", paper.name).apply()
+    }
+
+    fun randomize(enabled: Boolean) {
+        shuffle = enabled && messages.isNotEmpty()
+        prefs.edit().putBoolean("shuffle", shuffle).apply()
+    }
+
+    fun updateMessages(values: List<String>) {
+        messages = values.distinct().sorted()
+        if (messages.isEmpty()) randomize(false)
+        prefs.edit().putStringSet("messages", messages.toSet()).apply()
+    }
+
+    fun drawMessage(current: String) = if (shuffle) messages.random() else current.trim()
+}
+
+@Composable
+internal fun TableArt(table: Table, modifier: Modifier, phase: State<Float>? = null) {
+    Canvas(modifier) {
+        drawRect(table.base)
+        val t = phase?.value ?: 0f
+        val w = size.width
+        val h = size.height
+        for (i in 0..5) {
+            val a = t + i * 2.4f
+            val center = Offset(w * (.5f + .56f * cos(a)), h * (.5f + .48f * sin(a * 2)))
+            val color = if (i % 2 == 0) table.light else table.shade
+            drawRect(Brush.radialGradient(listOf(color, Color.Transparent), center, w * .93f))
+        }
+        if (table == Table.Wood) {
+            for (i in 0..120) {
+                val x = w * i / 120f
+                val grain = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(x, 0f)
+                    cubicTo(x + w * .045f * sin(i.toFloat()), h * .35f, x - w * .035f, h * .7f, x, h)
+                }
+                drawPath(grain, Color(0x41160600), style = androidx.compose.ui.graphics.drawscope.Stroke(if (i % 24 == 0) w * .005f else w * .0015f))
+            }
+        } else {
+            for (y in 0..h.toInt() step 5) drawLine(Color(0x19000b12), Offset(0f, y.toFloat()), Offset(w, y.toFloat()))
+        }
+    }
+}

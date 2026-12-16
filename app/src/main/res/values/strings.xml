@@ -14,4 +14,20 @@
     <string name="reveal">Твоя карта</string>
     <string name="error_icon">Не удалось изменить иконку. Попробуйте ещё раз.</string>
     <string name="delay_icon">Иконка на рабочем столе может обновиться с задержкой.</string>
+    <string name="save_message">+ В список</string>
+    <string name="remove_message">Удалить</string>
+    <string name="shuffle">Случайная надпись из списка</string>
+    <string name="table_title">Фон стола</string>
+    <string name="felt">Зелёное сукно</string>
+    <string name="casino">Бордовое казино</string>
+    <string name="mystic">Фиолетовая мистика</string>
+    <string name="wood">Тёмное дерево</string>
+    <string name="ink">Цвет текста</string>
+    <string name="paper">Лицевая сторона</string>
+    <string name="black_ink">Чёрный</string>
+    <string name="white_paper">Белый</string>
+    <string name="ruby">Рубиновый</string>
+    <string name="indigo">Индиго</string>
+    <string name="ivory">Кремовый</string>
+    <string name="mint">Мятный</string>
 </resources>
