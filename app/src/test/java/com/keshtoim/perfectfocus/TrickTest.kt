@@ -113,6 +113,33 @@ class TrickTest {
         onNodeWithContentDescription("Your card").assertIsDisplayed()
     }
 
+    @Test fun galleryBack(): Unit = with(ui) {
+        onNodeWithContentDescription("Настройки").performClick()
+        onNodeWithText("Анимация рубашек").performClick().assertIsOff()
+        val source = File(activity.cacheDir, "test-back.png")
+        activity.resources.openRawResource(R.drawable.back_smile).use { input ->
+            source.outputStream().use { input.copyTo(it) }
+        }
+        onNodeWithText("+ Фото из галереи").performClick()
+        runOnIdle {
+            val shadow = org.robolectric.Shadows.shadowOf(activity)
+            val request = shadow.nextStartedActivityForResult
+            check(request.intent.type == "image/*")
+            shadow.receiveResult(request.intent, android.app.Activity.RESULT_OK,
+                android.content.Intent().setData(android.net.Uri.fromFile(source)))
+        }
+        val custom = hasContentDescription("Своя рубашка")
+        waitUntil(10000) { onAllNodes(custom).fetchSemanticsNodes().isNotEmpty() }
+        onNode(custom).assertIsSelected()
+        source.delete()
+        activityRule.scenario.recreate()
+        waitUntil(10000) { onAllNodes(custom).fetchSemanticsNodes().isNotEmpty() }
+        onNode(custom).assertIsSelected()
+        onNodeWithText("Анимация рубашек").assertIsOff()
+        onNodeWithText("←").performClick()
+        snapshot("photo")
+    }
+
     @Test fun messageListAndColors(): Unit = with(ui) {
         onNodeWithContentDescription("Настройки").performClick()
         for (item in listOf("Туз", "Дама")) {

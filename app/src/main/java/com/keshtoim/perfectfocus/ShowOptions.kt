@@ -25,6 +25,15 @@ internal enum class Paint(val title: Int, val color: Color) {
 }
 
 internal class ShowOptions(private val prefs: SharedPreferences) {
+    var photo by mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null)
+    var animated by mutableStateOf(prefs.getBoolean("animated", true))
+        private set
+
+    fun animateBack(value: Boolean) {
+        animated = value
+        prefs.edit().putBoolean("animated", value).apply()
+    }
+
     private inline fun <reified T : Enum<T>> choice(key: String, fallback: T): T =
         enumValues<T>().firstOrNull { it.name == prefs.getString(key, null) } ?: fallback
 

@@ -30,4 +30,9 @@
     <string name="indigo">Индиго</string>
     <string name="ivory">Кремовый</string>
     <string name="mint">Мятный</string>
+    <string name="photo">Своя рубашка</string>
+    <string name="gallery">+ Фото из галереи</string>
+    <string name="loading_photo">Загрузка…</string>
+    <string name="photo_error">Не удалось открыть фото. Выберите другое.</string>
+    <string name="animate_back">Анимация рубашек</string>
 </resources>

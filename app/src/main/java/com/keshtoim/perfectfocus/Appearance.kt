@@ -14,7 +14,8 @@ internal enum class CardBack(val title: Int, val art: Int) {
     Eye(R.string.eye, R.drawable.back),
     Question(R.string.question, R.drawable.back_question),
     Legend(R.string.legend, R.drawable.back_legend),
-    Smile(R.string.smile, R.drawable.back_smile)
+    Smile(R.string.smile, R.drawable.back_smile),
+    Photo(R.string.photo, R.drawable.back)
 }
 
 internal val pixelFont = FontFamily(Font(R.font.focus_pixel))

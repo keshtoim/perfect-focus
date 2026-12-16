@@ -1,6 +1,10 @@
 package com.keshtoim.perfectfocus
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.graphics.asImageBitmap
+import kotlinx.coroutines.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -82,16 +86,22 @@ internal fun SettingsScreen(
             BasicText(copyText(R.string.card_back), Modifier.padding(top = 18.dp, bottom = 10.dp), label.copy(color = gold))
             Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (item in CardBack.entries) {
+                    val photo = options.photo
+                    if (item == CardBack.Photo && photo == null) continue
                     val active = item == back
                     Box(Modifier.weight(1f).aspectRatio(.72f).clip(tile)
                         .background(if (active) Color(0xff17564b) else Color(0xff09282a))
                         .border(2.dp, if (active) gold else Color(0xff24605a), tile)
                         .selectable(active, role = Role.RadioButton) { setBack(item) }
                         .padding(6.dp), contentAlignment = Alignment.Center) {
-                        PixelArt(item.art, copyText(item.title), Modifier.aspectRatio(101f / 145f).clip(RoundedCornerShape(4.dp)))
+                        val preview = Modifier.aspectRatio(101f / 145f).clip(RoundedCornerShape(4.dp))
+                        if (item == CardBack.Photo && photo != null) Image(photo, copyText(item.title), preview)
+                        else PixelArt(item.art, copyText(item.title), preview)
                     }
                 }
             }
+            Gallery(options, setBack)
+            Toggle(R.string.animate_back, options.animated, options::animateBack)
             Heading(R.string.table_title)
             Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (table in Table.entries) {
@@ -147,6 +157,32 @@ internal fun SettingsScreen(
                 Modifier.padding(top = 16.dp), label.copy(fontSize = 16.sp, lineHeight = 21.sp, color = if (failed) gold else Color(0xffd2e5de)))
         }
     }
+}
+
+@Composable
+private fun Gallery(options: ShowOptions, select: (CardBack) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var failed by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) scope.launch {
+            busy = true
+            failed = false
+            try {
+                options.photo = withContext(Dispatchers.IO) { importPhoto(context, uri) }.asImageBitmap()
+                select(CardBack.Photo)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                failed = true
+            } finally { busy = false }
+        }
+    }
+    BasicText(copyText(if (busy) R.string.loading_photo else R.string.gallery),
+        Modifier.fillMaxWidth().clickable(enabled = !busy, role = Role.Button) {
+            try { picker.launch("image/*") } catch (_: android.content.ActivityNotFoundException) { failed = true }
+        }.padding(vertical = 14.dp), label.copy(color = gold))
+    if (failed) BasicText(copyText(R.string.photo_error), style = label)
 }
 
 @Composable

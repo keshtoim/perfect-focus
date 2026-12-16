@@ -30,4 +30,9 @@
     <string name="indigo">Indigo</string>
     <string name="ivory">Cream</string>
     <string name="mint">Mint</string>
+    <string name="photo">Custom back</string>
+    <string name="gallery">+ Choose a photo</string>
+    <string name="loading_photo">Loading…</string>
+    <string name="photo_error">Could not open this photo. Try another.</string>
+    <string name="animate_back">Animate card backs</string>
 </resources>

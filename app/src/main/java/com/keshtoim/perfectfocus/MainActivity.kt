@@ -36,6 +36,8 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import kotlin.math.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private val sounds = SoundPool.Builder().setMaxStreams(2).setAudioAttributes(
@@ -77,6 +79,13 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolea
     }
     var cardText by remember { mutableStateOf(prefs.getString("card_text", null).orEmpty()) }
     val options = remember(prefs) { ShowOptions(prefs) }
+    LaunchedEffect(options) {
+        val photo = withContext(Dispatchers.IO) {
+            photoFile(context).takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.path) }
+        }
+        if (options.photo == null) options.photo = photo?.asImageBitmap()
+        if (back == CardBack.Photo && options.photo == null) back = CardBack.Eye
+    }
     if (settings) {
         SettingsScreen(language, setLanguage, options, back, setBack = {
             back = it
@@ -145,12 +154,7 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Boolea
                         autoSize = sizing)
                 }
             } else {
-                PixelArt(back.art, copyText(R.string.card_back), Modifier.fillMaxSize())
-                Canvas(Modifier.fillMaxSize()) {
-                    val x = ((phase.value * 3f % 6.2831855f) - 1f) * size.width
-                    drawRect(Brush.linearGradient(listOf(Color.Transparent, Color(0x42fff6d1), Color.Transparent),
-                        Offset(x, 0f), Offset(x + size.width * .36f, size.height * .1f)))
-                }
+                CardArt(back, options.photo, phase, options.animated)
             }
         }
         if (!revealed && turn.value == 0f) {
