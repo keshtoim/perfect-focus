@@ -114,7 +114,8 @@ internal fun SettingsScreen(
                     }
                 }
             }
-            if (messageMode) for (text in listOf(true, false)) {
+            val showColors = messageMode || options.mode == TrickMode.Pair
+            if (showColors) for (text in listOf(true, false)) {
                 Heading(if (text) R.string.ink else R.string.paper)
                 Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     for (paint in Paint.entries) {
@@ -128,9 +129,10 @@ internal fun SettingsScreen(
                     }
                 }
             }
-            if (messageMode) Box(Modifier.padding(top = 12.dp).fillMaxWidth().background(options.paper.color, tile).padding(14.dp),
+            if (showColors) Box(Modifier.padding(top = 12.dp).fillMaxWidth().background(options.paper.color, tile).padding(14.dp),
                 contentAlignment = Alignment.Center) {
-                BasicText(cardText.ifBlank { copyText(R.string.reveal) }, style = label.copy(color = options.ink.color))
+                val preview = if (messageMode) cardText.ifBlank { copyText(R.string.reveal) } else copyText(R.string.wrong_card)
+                BasicText(preview, style = label.copy(color = options.ink.color))
             }
             if (!options.mode.interactive) Heading(R.string.effects)
             if (!options.mode.interactive) Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {

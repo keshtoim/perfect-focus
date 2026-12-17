@@ -129,6 +129,41 @@ class TrickTest {
         ui.waitForIdle()
     }
 
+    @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    @Test fun bothChoicesLose(): Unit = with(ui) {
+        chooseTrick("Фокус для двоих")
+        val left = onNodeWithContentDescription("Левая карта")
+        val right = onNodeWithContentDescription("Правая карта")
+        val blank = onNodeWithContentDescription("Пустая карта")
+        val answer = onNodeWithText("Надо было выбрать эту")
+        snapshot("pair_start")
+        for ((index, chosen) in listOf(left, right).withIndex()) {
+            val before = chosen.fetchSemanticsNode().boundsInRoot.center.x
+            mainClock.autoAdvance = false
+            chosen.performClick()
+            frame(700)
+            blank.assertIsDisplayed()
+            answer.assertDoesNotExist()
+            frame(1000)
+            mainClock.autoAdvance = true
+            answer.assertIsDisplayed()
+            val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            answer.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            val layout = layouts.single()
+            check(!layout.hasVisualOverflow)
+            for (line in 1 until layout.lineCount) {
+                check(layout.layoutInput.text.text[layout.getLineStart(line) - 1].isWhitespace())
+            }
+            check(kotlin.math.abs(blank.fetchSemanticsNode().boundsInRoot.center.x - before) < 3f)
+            check((blank.fetchSemanticsNode().boundsInRoot.center.x < answer.fetchSemanticsNode().boundsInRoot.center.x) == (index == 0))
+            snapshot("pair$index")
+            blank.performClick()
+            mainClock.advanceTimeBy(600)
+            left.assertIsDisplayed()
+            right.assertIsDisplayed()
+        }
+    }
+
     @Test fun shadowFlipAndRestore(): Unit = with(ui) {
         chooseTrick("Исчезновение")
         val card = onNodeWithContentDescription("Рубашка карты")

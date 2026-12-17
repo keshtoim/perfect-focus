@@ -36,6 +36,7 @@ internal fun InteractiveTrick(options: ShowOptions, back: CardBack, phase: State
             TrickMode.Gravity -> GravityCard(maxWidth, maxHeight, width * .76f, options[Feature.Shake], ::feedback, art)
             TrickMode.Broken -> BrokenCard(card, options[Feature.Shake], ::feedback, art)
             TrickMode.Vanish, TrickMode.Chameleon -> HiddenCard(card, options, phase, ::feedback, art)
+            TrickMode.Pair -> TwoCards(options, ::feedback, art)
             else -> error("Неизвестный интерактивный фокус")
         }
         val corner = Modifier.align(Alignment.TopEnd).displayCutoutPadding().padding(16.dp)

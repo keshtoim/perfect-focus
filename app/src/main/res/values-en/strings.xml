@@ -71,4 +71,10 @@
     <string name="chameleon">Chameleon card</string>
     <string name="chameleon_help">Tap to flip. Drag the hidden card to move the table pattern. Tap again to reset.</string>
     <string name="camouflaged">Camouflaged card</string>
+    <string name="two_cards">Trick for two</string>
+    <string name="two_help">Ask someone to tap either card. Wait for the other card to flip. Tap either card again for another round.</string>
+    <string name="left_card">Left card</string>
+    <string name="right_card">Right card</string>
+    <string name="blank_card">Blank card</string>
+    <string name="wrong_card">Should have picked this one</string>
 </resources>

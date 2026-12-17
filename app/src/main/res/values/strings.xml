@@ -71,4 +71,10 @@
     <string name="chameleon">Карта-хамелеон</string>
     <string name="chameleon_help">Переверните карту касанием. Проведите по ней пальцем, чтобы сдвинуть узор стола. Коснитесь ещё раз для возврата.</string>
     <string name="camouflaged">Замаскированная карта</string>
+    <string name="two_cards">Фокус для двоих</string>
+    <string name="two_help">Предложите зрителю коснуться любой карты. Дождитесь, пока откроется вторая. Коснитесь любой карты ещё раз, чтобы сыграть снова.</string>
+    <string name="left_card">Левая карта</string>
+    <string name="right_card">Правая карта</string>
+    <string name="blank_card">Пустая карта</string>
+    <string name="wrong_card">Надо было выбрать эту</string>
 </resources>

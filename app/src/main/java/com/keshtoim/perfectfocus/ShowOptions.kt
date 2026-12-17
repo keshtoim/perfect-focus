@@ -33,9 +33,10 @@ internal enum class TrickMode(val title: Int, val help: Int? = null) {
     Message(R.string.message_trick), Endless(R.string.endless, R.string.endless_help),
     Shy(R.string.shy, R.string.shy_help),
     Gravity(R.string.gravity, R.string.gravity_help), Broken(R.string.broken, R.string.broken_help),
-    Vanish(R.string.vanish, R.string.vanish_help), Chameleon(R.string.chameleon, R.string.chameleon_help);
+    Vanish(R.string.vanish, R.string.vanish_help), Chameleon(R.string.chameleon, R.string.chameleon_help),
+    Pair(R.string.two_cards, R.string.two_help);
 
-    val interactive get() = this !in setOf(Message, Endless, Shy)
+    val interactive get() = this != Message && this != Endless && this != Shy
 }
 
 internal class ShowOptions(private val prefs: SharedPreferences) {
