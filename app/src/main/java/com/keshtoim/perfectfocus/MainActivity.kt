@@ -95,6 +95,16 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
         }) { settings = false }
         return
     }
+    val phase = rememberInfiniteTransition(label = "Стол").animateFloat(
+        0f, 2f * PI.toFloat(), infiniteRepeatable(tween(18000, easing = LinearEasing)), label = "Волна"
+    )
+    if (options.mode.interactive) {
+        Box(Modifier.fillMaxSize()) {
+            TableArt(options.table, Modifier.fillMaxSize(), phase)
+            InteractiveTrick(options, back, phase, play) { settings = true }
+        }
+        return
+    }
     var revealed by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     val turn = remember { Animatable(0f) }
@@ -149,9 +159,6 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
             if (vibrate) view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         }
     }
-    val phase = rememberInfiniteTransition(label = "Стол").animateFloat(
-        0f, 2f * PI.toFloat(), infiniteRepeatable(tween(18000, easing = LinearEasing)), label = "Волна"
-    )
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xff05332e)), contentAlignment = Alignment.Center) {
         TableArt(options.table, Modifier.fillMaxSize(), phase)
         val width = minOf(maxWidth * .71f, maxHeight * .42f, 340.dp)

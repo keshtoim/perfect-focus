@@ -57,4 +57,12 @@
     <string name="hands">Hiding behind hands</string>
     <string name="blush">Blushing</string>
     <string name="scarf">Hiding in a scarf</string>
+    <string name="gravity">Gravity</string>
+    <string name="gravity_help">Start with the phone flat. Tilt it or drag the card. Turn the phone upright or push the card over an edge. Tap the table to bring it back.</string>
+    <string name="broken">Shattered card</string>
+    <string name="broken_help">Tap three times to shatter the card. Tap the table or shake the phone with shake controls enabled to restore it.</string>
+    <string name="motion">Shake controls</string>
+    <string name="restore">Restore card</string>
+    <string name="crack">Strike card</string>
+    <string name="interactive_stage">In performance mode, hold the top right corner to open settings.</string>
 </resources>

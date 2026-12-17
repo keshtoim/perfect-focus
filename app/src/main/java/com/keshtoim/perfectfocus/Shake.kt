@@ -16,10 +16,19 @@ internal fun Context.accelerometer() = getSystemService(SensorManager::class.jav
     ?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
 
 @Composable
-internal fun ShakeToFlip(flip: () -> Unit) {
+internal fun ObserveAcceleration(sample: (Float, Float, Float) -> Unit) {
+    MotionListener { event -> sample(event.values[0], event.values[1], event.values[2]) }
+}
+
+@Composable
+internal fun ShakeToFlip(flip: () -> Unit) = MotionListener(flip, null)
+
+@Composable
+private fun MotionListener(flip: (() -> Unit)? = null, sample: ((SensorEvent) -> Unit)?) {
     val context = LocalContext.current
     val owner = LocalView.current.findViewTreeLifecycleOwner() ?: return
     val onShake by rememberUpdatedState(flip)
+    val onSample by rememberUpdatedState(sample)
     DisposableEffect(context, owner) {
         val manager = context.getSystemService(SensorManager::class.java)
         val sensor = context.accelerometer()
@@ -40,6 +49,7 @@ internal fun ShakeToFlip(flip: () -> Unit) {
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
             override fun onSensorChanged(event: SensorEvent) {
+                onSample?.let { it(event); return }
                 val (x, y, z) = event.values
                 val g = SensorManager.GRAVITY_EARTH
                 val forceSquared = (x*x + y*y + z*z) / (g*g)
@@ -52,7 +62,7 @@ internal fun ShakeToFlip(flip: () -> Unit) {
                 if (first == null || now - first > 550L) firstPeak = now
                 else if (now - first >= 65L) {
                     firstPeak = null
-                    onShake()
+                    onShake?.invoke()
                 }
             }
         }

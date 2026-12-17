@@ -57,4 +57,12 @@
     <string name="hands">Прячется за ладонями</string>
     <string name="blush">Краснеет</string>
     <string name="scarf">Прячется в шарф</string>
+    <string name="gravity">Гравитация</string>
+    <string name="gravity_help">Начните с горизонтального стола. Наклоняйте телефон или двигайте карту пальцем. Поставьте телефон вертикально или вытолкните карту за край. Касание стола вернёт её.</string>
+    <string name="broken">Разбитая карта</string>
+    <string name="broken_help">Три касания разобьют карту. Чтобы собрать её, коснитесь стола или встряхните телефон при включённом управлении встряхиванием.</string>
+    <string name="motion">Управление встряхиванием</string>
+    <string name="restore">Вернуть карту</string>
+    <string name="crack">Ударить по карте</string>
+    <string name="interactive_stage">В режиме выступления удерживайте правый верхний угол экрана для входа в настройки.</string>
 </resources>

@@ -120,6 +120,63 @@ class TrickTest {
         onNodeWithText("←").performScrollTo().performClick()
     }
 
+    private fun frame(ms: Long) {
+        val looper = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+        repeat((ms / 16).toInt()) {
+            ui.mainClock.advanceTimeByFrame()
+            looper.idleFor(java.time.Duration.ofMillis(16))
+        }
+        ui.waitForIdle()
+    }
+
+    @Test fun gravitySlideAndReset(): Unit = with(ui) {
+        val manager = org.robolectric.Shadows.shadowOf(activity.getSystemService(android.hardware.SensorManager::class.java)!!)
+        val type = android.hardware.Sensor.TYPE_ACCELEROMETER
+        val sensor = org.robolectric.shadows.ShadowSensor.newInstance(type)
+        manager.addSensor(sensor)
+        chooseTrick("Гравитация")
+        waitForIdle()
+        mainClock.autoAdvance = false
+        mainClock.advanceTimeBy(80)
+        val card = onNodeWithContentDescription("Рубашка карты", useUnmergedTree = true)
+        val start = card.fetchSemanticsNode().boundsInRoot.left
+        fun tilt(force: Float) = runOnIdle {
+            val event = org.robolectric.shadows.ShadowSensorManager.createSensorEvent(3, type)
+            event.values[0] = force
+            manager.sendSensorEventToListeners(event, sensor)
+        }
+        tilt(0f)
+        tilt(-5f)
+        frame(320)
+        val moved = card.fetchSemanticsNode().boundsInRoot.left
+        check(moved > start) { "start=$start moved=$moved listeners=${manager.listeners.size}" }
+        snapshot("gravity")
+        repeat(16) { tilt(-9.81f) }
+        frame(1300)
+        card.assertDoesNotExist()
+        onRoot().performTouchInput { click(center) }
+        mainClock.advanceTimeBy(100)
+        mainClock.autoAdvance = true
+        card.assertIsDisplayed()
+    }
+
+    @Test fun shatterAndRestore(): Unit = with(ui) {
+        chooseTrick("Разбитая карта")
+        val card = onNodeWithContentDescription("Рубашка карты")
+        repeat(2) { card.performClick() }
+        snapshot("cracks")
+        mainClock.autoAdvance = false
+        card.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        frame(360)
+        snapshot("shards")
+        mainClock.advanceTimeBy(1100)
+        mainClock.autoAdvance = true
+        card.assertDoesNotExist()
+        onRoot().performTouchInput { click(center) }
+        mainClock.advanceTimeBy(1000)
+        card.assertIsDisplayed()
+    }
+
     @Test fun shyReactions(): Unit = with(ui) {
         chooseTrick("Карта, которой стыдно")
         for ((index, face) in listOf("Прячется за ладонями", "Краснеет", "Прячется в шарф").withIndex()) {

@@ -132,8 +132,8 @@ internal fun SettingsScreen(
                 contentAlignment = Alignment.Center) {
                 BasicText(cardText.ifBlank { copyText(R.string.reveal) }, style = label.copy(color = options.ink.color))
             }
-            Heading(R.string.effects)
-            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (!options.mode.interactive) Heading(R.string.effects)
+            if (!options.mode.interactive) Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (pair in RevealEffect.entries.chunked(2)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         for (effect in pair) {
@@ -149,14 +149,19 @@ internal fun SettingsScreen(
                 }
             }
             for (feature in Feature.entries) {
-
+                if (options.mode.interactive && feature == Feature.Pause) continue
                 if (feature == Feature.Shake && context.accelerometer() == null) {
                     BasicText(copyText(R.string.no_sensor), Modifier.padding(vertical = 8.dp), label.copy(fontSize = 16.sp))
                     continue
                 }
-                Toggle(feature.title, options[feature]) { options[feature] = it }
+                val title = if (feature == Feature.Shake && options.mode.interactive) R.string.motion else feature.title
+                Toggle(title, options[feature]) { options[feature] = it }
             }
-            BasicText(copyText(if (options.mode == TrickMode.Endless) R.string.endless_stage else R.string.stage_help),
+            BasicText(copyText(when {
+                options.mode.interactive -> R.string.interactive_stage
+                options.mode == TrickMode.Endless -> R.string.endless_stage
+                else -> R.string.stage_help
+            }),
                 style = label.copy(fontSize = 16.sp, color = Color(0xffd2e5de)))
             Heading(R.string.app_icon)
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
