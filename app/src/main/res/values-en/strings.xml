@@ -65,4 +65,10 @@
     <string name="restore">Restore card</string>
     <string name="crack">Strike card</string>
     <string name="interactive_stage">In performance mode, hold the top right corner to open settings.</string>
+    <string name="vanish">Vanishing card</string>
+    <string name="vanish_help">Tap the card to make it vanish. Tap the shadow to flip the invisible card, or hold it to bring the card back.</string>
+    <string name="moving_shadow">Card shadow</string>
+    <string name="chameleon">Chameleon card</string>
+    <string name="chameleon_help">Tap to flip. Drag the hidden card to move the table pattern. Tap again to reset.</string>
+    <string name="camouflaged">Camouflaged card</string>
 </resources>

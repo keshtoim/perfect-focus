@@ -32,7 +32,8 @@ internal enum class Feature(val title: Int, val initial: Boolean) {
 internal enum class TrickMode(val title: Int, val help: Int? = null) {
     Message(R.string.message_trick), Endless(R.string.endless, R.string.endless_help),
     Shy(R.string.shy, R.string.shy_help),
-    Gravity(R.string.gravity, R.string.gravity_help), Broken(R.string.broken, R.string.broken_help);
+    Gravity(R.string.gravity, R.string.gravity_help), Broken(R.string.broken, R.string.broken_help),
+    Vanish(R.string.vanish, R.string.vanish_help), Chameleon(R.string.chameleon, R.string.chameleon_help);
 
     val interactive get() = this !in setOf(Message, Endless, Shy)
 }

@@ -129,6 +129,43 @@ class TrickTest {
         ui.waitForIdle()
     }
 
+    @Test fun shadowFlipAndRestore(): Unit = with(ui) {
+        chooseTrick("Исчезновение")
+        val card = onNodeWithContentDescription("Рубашка карты")
+        val shadow = onNodeWithContentDescription("Тень карты")
+        card.performClick()
+        mainClock.advanceTimeBy(1400)
+        card.assertDoesNotExist()
+        shadow.assertIsDisplayed()
+        snapshot("shadow")
+        mainClock.autoAdvance = false
+        shadow.performClick()
+        frame(320)
+        snapshot("shadow_turn")
+        mainClock.autoAdvance = true
+        mainClock.advanceTimeBy(900)
+        shadow.performTouchInput { down(center) }
+        mainClock.advanceTimeBy(1500)
+        onRoot().performTouchInput { up() }
+        card.assertIsDisplayed()
+    }
+
+    @Test fun moveChameleon(): Unit = with(ui) {
+        chooseTrick("Карта-хамелеон")
+        val card = onNodeWithContentDescription("Рубашка карты")
+        val hidden = onNodeWithContentDescription("Замаскированная карта")
+        card.performClick()
+        mainClock.advanceTimeBy(900)
+        val before = hidden.fetchSemanticsNode().boundsInRoot.top
+        snapshot("camouflage")
+        hidden.performTouchInput { swipe(center, center.copy(y = height * .16f)) }
+        check(hidden.fetchSemanticsNode().boundsInRoot.top < before)
+        snapshot("moved")
+        hidden.performClick()
+        mainClock.advanceTimeBy(900)
+        card.assertIsDisplayed()
+    }
+
     @Test fun gravitySlideAndReset(): Unit = with(ui) {
         val manager = org.robolectric.Shadows.shadowOf(activity.getSystemService(android.hardware.SensorManager::class.java)!!)
         val type = android.hardware.Sensor.TYPE_ACCELEROMETER

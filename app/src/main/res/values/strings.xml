@@ -65,4 +65,10 @@
     <string name="restore">Вернуть карту</string>
     <string name="crack">Ударить по карте</string>
     <string name="interactive_stage">В режиме выступления удерживайте правый верхний угол экрана для входа в настройки.</string>
+    <string name="vanish">Исчезновение</string>
+    <string name="vanish_help">Коснитесь карты, чтобы она исчезла. Нажмите на тень, чтобы перевернуть невидимую карту. Удерживайте тень, чтобы вернуть карту.</string>
+    <string name="moving_shadow">Тень карты</string>
+    <string name="chameleon">Карта-хамелеон</string>
+    <string name="chameleon_help">Переверните карту касанием. Проведите по ней пальцем, чтобы сдвинуть узор стола. Коснитесь ещё раз для возврата.</string>
+    <string name="camouflaged">Замаскированная карта</string>
 </resources>
