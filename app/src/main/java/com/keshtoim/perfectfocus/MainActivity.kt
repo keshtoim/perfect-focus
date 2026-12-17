@@ -99,10 +99,13 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
     var message by remember { mutableStateOf("") }
     val turn = remember { Animatable(0f) }
     val stage = options[Feature.Stage]
+    val endless = options[Feature.Endless]
+    val backs = remember(back) { CardBack.entries.filter { it != CardBack.Photo || back == CardBack.Photo } }
+    var currentBack by remember(back) { mutableStateOf(back) }
     val ready = !revealed && turn.value == 0f
     fun flip() {
         if (revealed || settings || turn.value != 0f) return
-        message = options.drawMessage(cardText)
+        if (!endless) message = options.drawMessage(cardText)
         revealed = true
     }
     if (ready && options[Feature.Shake]) ShakeToFlip(::flip)
@@ -119,9 +122,14 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
             if (revealed && sound) play(R.raw.snap)
             if (vibrate) view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             turn.animateTo(.5f, tween(310, easing = FastOutLinearInEasing))
+            if (endless) currentBack = backs[(backs.indexOf(currentBack) + 1) % backs.size]
             if (sound) play(R.raw.paper)
             turn.animateTo(if (revealed) 1f else 0f, tween(380, easing = LinearOutSlowInEasing))
             lift.snapTo(0f)
+            if (endless) {
+                turn.snapTo(0f)
+                revealed = false
+            }
             if (vibrate) view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         }
     }
@@ -132,7 +140,7 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
         TableArt(options.table, Modifier.fillMaxSize(), phase)
         val width = minOf(maxWidth * .71f, maxHeight * .42f, 340.dp)
         val front = turn.value >= .5f
-        val hold = if (revealed && turn.value == 1f) Modifier.pointerInput(Unit) {
+        val hold = if (!endless && revealed && turn.value == 1f) Modifier.pointerInput(Unit) {
             awaitEachGesture {
                 awaitFirstDown()
                 val released = withTimeoutOrNull(1000L) {
@@ -149,21 +157,22 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
         ) else Modifier
         Box(Modifier.width(width).aspectRatio(101f / 145f).then(hold).graphicsLayer {
             val progress = turn.value
-            val idle = 1f - progress
+            val idle = if (endless) 1f else 1f - progress
             cameraDistance = 14f * density
             val dissolve = options.effect == RevealEffect.Smoke || options.effect == RevealEffect.Pixels
             if (dissolve) alpha = abs(1f - progress * 2f)
             else rotationY = 180f * (progress - if (front) 1f else 0f)
             rotationZ = idle * (1.8f * sin(phase.value * 4) - 2f)
             translationY = idle * (-width.toPx() * .18f + 5.dp.toPx() * cos(phase.value * 5))
-            translationY -= width.toPx() * .12f * lift.value * idle
-            scaleX = 1f + .09f * sin(PI.toFloat() * progress) + .08f * lift.value * idle
+            val raised = lift.value * (1f - progress)
+            translationY -= width.toPx() * .12f * raised
+            scaleX = 1f + .09f * sin(PI.toFloat() * progress) + .08f * raised
             scaleY = scaleX
             shape = RoundedCornerShape(width * .055f)
             clip = true
             shadowElevation = 16.dp.toPx()
-        }.background(if (front) options.paper.color else Color.White), contentAlignment = Alignment.Center) {
-            if (front) {
+        }.background(if (front && !endless) options.paper.color else Color.White), contentAlignment = Alignment.Center) {
+            if (front && !endless) {
                 if (message.isBlank()) {
                     CardText(copyText(R.string.reveal), options.ink.color, width.value * .14f)
                 } else {
@@ -176,7 +185,8 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
                         autoSize = sizing)
                 }
             } else {
-                CardArt(back, options.photo, phase, options.animated)
+                CardArt(currentBack, options.photo, phase, options.animated,
+                    copyText(if (endless) currentBack.title else R.string.card_back))
             }
         }
         RevealOverlay(options.effect, turn.value, Modifier.width(width).aspectRatio(101f / 145f))

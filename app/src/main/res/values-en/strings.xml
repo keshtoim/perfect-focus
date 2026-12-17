@@ -47,4 +47,7 @@
     <string name="no_sensor">Shake unavailable: no accelerometer.</string>
     <string name="stage">Performance mode</string>
     <string name="stage_help">Hides the buttons. Tap the card back to flip. Hold the face to reset or hold the back to open settings.</string>
+    <string name="endless">Endless trick</string>
+    <string name="endless_help">Each flip reveals another card back instead of a message. Pick the first one.</string>
+    <string name="endless_stage">Hides the buttons. Tap the card to flip or hold it to open settings.</string>
 </resources>

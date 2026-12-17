@@ -51,8 +51,7 @@ internal fun importPhoto(context: Context, uri: Uri): Bitmap {
 }
 
 @Composable
-internal fun CardArt(back: CardBack, photo: ImageBitmap?, phase: State<Float>, animated: Boolean) {
-    val description = copyText(R.string.card_back)
+internal fun CardArt(back: CardBack, photo: ImageBitmap?, phase: State<Float>, animated: Boolean, description: String) {
     val full = Modifier.fillMaxSize()
     if (back == CardBack.Photo && photo != null) {
         Image(photo, description, full, contentScale = ContentScale.Crop)

@@ -81,8 +81,14 @@ internal fun SettingsScreen(
                     }
                 }
             }
-            CardTextField(cardText) { options.randomize(false); setCardText(it) }
-            Messages(options, cardText, setCardText)
+            val endless = options[Feature.Endless]
+            Toggle(R.string.endless, endless) { options[Feature.Endless] = it }
+            if (endless) {
+                BasicText(copyText(R.string.endless_help), style = label.copy(fontSize = 16.sp, color = Color(0xffd2e5de)))
+            } else {
+                CardTextField(cardText) { options.randomize(false); setCardText(it) }
+                Messages(options, cardText, setCardText)
+            }
             BasicText(copyText(R.string.card_back), Modifier.padding(top = 18.dp, bottom = 10.dp), label.copy(color = gold))
             Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (item in CardBack.entries) {
@@ -110,7 +116,7 @@ internal fun SettingsScreen(
                     }
                 }
             }
-            for (text in listOf(true, false)) {
+            if (!endless) for (text in listOf(true, false)) {
                 Heading(if (text) R.string.ink else R.string.paper)
                 Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     for (paint in Paint.entries) {
@@ -124,7 +130,7 @@ internal fun SettingsScreen(
                     }
                 }
             }
-            Box(Modifier.padding(top = 12.dp).fillMaxWidth().background(options.paper.color, tile).padding(14.dp),
+            if (!endless) Box(Modifier.padding(top = 12.dp).fillMaxWidth().background(options.paper.color, tile).padding(14.dp),
                 contentAlignment = Alignment.Center) {
                 BasicText(cardText.ifBlank { copyText(R.string.reveal) }, style = label.copy(color = options.ink.color))
             }
@@ -145,13 +151,15 @@ internal fun SettingsScreen(
                 }
             }
             for (feature in Feature.entries) {
+                if (feature == Feature.Endless) continue
                 if (feature == Feature.Shake && context.accelerometer() == null) {
                     BasicText(copyText(R.string.no_sensor), Modifier.padding(vertical = 8.dp), label.copy(fontSize = 16.sp))
                     continue
                 }
                 Toggle(feature.title, options[feature]) { options[feature] = it }
             }
-            BasicText(copyText(R.string.stage_help), style = label.copy(fontSize = 16.sp, color = Color(0xffd2e5de)))
+            BasicText(copyText(if (endless) R.string.endless_stage else R.string.stage_help),
+                style = label.copy(fontSize = 16.sp, color = Color(0xffd2e5de)))
             Heading(R.string.app_icon)
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (icon in LauncherIcon.entries) {

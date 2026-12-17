@@ -113,6 +113,32 @@ class TrickTest {
         onNodeWithContentDescription("Your card").assertIsDisplayed()
     }
 
+    @Test fun endlessBacksAndReturnToNormal(): Unit = with(ui) {
+        onNodeWithContentDescription("Настройки").performClick()
+        onNode(hasSetTextAction()).performTextInput("Секрет")
+        onNodeWithText("Бесконечный фокус").performClick().assertIsOn()
+        activityRule.scenario.recreate()
+        onNodeWithText("Бесконечный фокус").assertIsOn()
+        snapshot("endless_settings")
+        onNodeWithText("←").performClick()
+        val flip = onNodeWithContentDescription("Перевернуть")
+        for (title in listOf("Загадочная карта", "Легендарная карта", "Туз абсурда", "Всевидящее око", "Загадочная карта")) {
+            flip.performClick()
+            mainClock.advanceTimeBy(420)
+            onNodeWithContentDescription("Секрет").assertDoesNotExist()
+            mainClock.advanceTimeBy(500)
+            onNodeWithContentDescription(title).assertIsDisplayed()
+            flip.assertIsDisplayed()
+        }
+        onNodeWithContentDescription("Настройки").performClick()
+        onNodeWithContentDescription("Всевидящее око").assertIsSelected()
+        onNodeWithText("Бесконечный фокус").performClick()
+        onNodeWithText("←").performClick()
+        flip.performClick()
+        mainClock.advanceTimeBy(900)
+        onNodeWithContentDescription("Секрет").assertIsDisplayed()
+    }
+
     @Test fun stageControls(): Unit = with(ui) {
         onNodeWithContentDescription("Настройки").performClick()
         onNodeWithText("Режим выступления").performScrollTo().performClick()
