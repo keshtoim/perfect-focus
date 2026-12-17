@@ -81,11 +81,9 @@ internal fun SettingsScreen(
                     }
                 }
             }
-            val endless = options[Feature.Endless]
-            Toggle(R.string.endless, endless) { options[Feature.Endless] = it }
-            if (endless) {
-                BasicText(copyText(R.string.endless_help), style = label.copy(fontSize = 16.sp, color = Color(0xffd2e5de)))
-            } else {
+            TrickPicker(options)
+            val messageMode = options.mode == TrickMode.Message
+            if (messageMode) {
                 CardTextField(cardText) { options.randomize(false); setCardText(it) }
                 Messages(options, cardText, setCardText)
             }
@@ -116,7 +114,7 @@ internal fun SettingsScreen(
                     }
                 }
             }
-            if (!endless) for (text in listOf(true, false)) {
+            if (messageMode) for (text in listOf(true, false)) {
                 Heading(if (text) R.string.ink else R.string.paper)
                 Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     for (paint in Paint.entries) {
@@ -130,7 +128,7 @@ internal fun SettingsScreen(
                     }
                 }
             }
-            if (!endless) Box(Modifier.padding(top = 12.dp).fillMaxWidth().background(options.paper.color, tile).padding(14.dp),
+            if (messageMode) Box(Modifier.padding(top = 12.dp).fillMaxWidth().background(options.paper.color, tile).padding(14.dp),
                 contentAlignment = Alignment.Center) {
                 BasicText(cardText.ifBlank { copyText(R.string.reveal) }, style = label.copy(color = options.ink.color))
             }
@@ -151,14 +149,14 @@ internal fun SettingsScreen(
                 }
             }
             for (feature in Feature.entries) {
-                if (feature == Feature.Endless) continue
+
                 if (feature == Feature.Shake && context.accelerometer() == null) {
                     BasicText(copyText(R.string.no_sensor), Modifier.padding(vertical = 8.dp), label.copy(fontSize = 16.sp))
                     continue
                 }
                 Toggle(feature.title, options[feature]) { options[feature] = it }
             }
-            BasicText(copyText(if (endless) R.string.endless_stage else R.string.stage_help),
+            BasicText(copyText(if (options.mode == TrickMode.Endless) R.string.endless_stage else R.string.stage_help),
                 style = label.copy(fontSize = 16.sp, color = Color(0xffd2e5de)))
             Heading(R.string.app_icon)
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -188,6 +186,29 @@ internal fun SettingsScreen(
                 else copyText(R.string.delay_icon),
                 Modifier.padding(top = 16.dp), label.copy(fontSize = 16.sp, lineHeight = 21.sp, color = if (failed) gold else Color(0xffd2e5de)))
         }
+    }
+}
+
+@Composable
+private fun TrickPicker(options: ShowOptions) {
+    var expanded by remember { mutableStateOf(false) }
+    Heading(R.string.tricks)
+    Column(Modifier.fillMaxWidth().clip(tile).background(Color(0xff09282a)).selectableGroup()) {
+        for (mode in TrickMode.entries) {
+            val active = mode == options.mode
+            if (!active && !expanded) continue
+            Row(Modifier.fillMaxWidth().background(if (active) Color(0xff17564b) else Color.Transparent)
+                .selectable(active, role = Role.RadioButton) {
+                    if (expanded) options.selectMode(mode)
+                    expanded = !expanded
+                }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                BasicText(copyText(mode.title), Modifier.weight(1f), label.copy(color = if (active) gold else cream))
+                if (active) BasicText(if (expanded) "✓" else "+", style = label.copy(color = gold))
+            }
+        }
+    }
+    options.mode.help?.let {
+        BasicText(copyText(it), Modifier.padding(top = 8.dp), label.copy(fontSize = 16.sp, color = Color(0xffd2e5de)))
     }
 }
 

@@ -26,10 +26,23 @@ internal enum class Paint(val title: Int, val color: Color) {
 
 internal enum class Feature(val title: Int, val initial: Boolean) {
     Pause(R.string.pause, false), Sound(R.string.sound, true), Haptics(R.string.haptics, true),
-    Shake(R.string.shake, false), Stage(R.string.stage, false), Endless(R.string.endless, false)
+    Shake(R.string.shake, false), Stage(R.string.stage, false)
+}
+
+internal enum class TrickMode(val title: Int, val help: Int? = null) {
+    Message(R.string.message_trick), Endless(R.string.endless, R.string.endless_help),
+    Shy(R.string.shy, R.string.shy_help)
 }
 
 internal class ShowOptions(private val prefs: SharedPreferences) {
+    var mode by mutableStateOf(choice("trick", if (prefs.getBoolean("Endless", false)) TrickMode.Endless else TrickMode.Message))
+        private set
+
+    fun selectMode(value: TrickMode) {
+        mode = value
+        prefs.edit().putString("trick", value.name).remove("Endless").apply()
+    }
+
     private val flags = mutableStateMapOf<Feature, Boolean>().apply {
         for (feature in Feature.entries) put(feature, prefs.getBoolean(feature.name, feature.initial))
     }

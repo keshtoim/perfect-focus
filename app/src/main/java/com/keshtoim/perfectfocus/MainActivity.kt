@@ -99,13 +99,16 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
     var message by remember { mutableStateOf("") }
     val turn = remember { Animatable(0f) }
     val stage = options[Feature.Stage]
-    val endless = options[Feature.Endless]
+    val endless = options.mode == TrickMode.Endless
+    val shy = options.mode == TrickMode.Shy
+    var attempt by remember { mutableIntStateOf(0) }
+    var expression by remember { mutableIntStateOf(0) }
     val backs = remember(back) { CardBack.entries.filter { it != CardBack.Photo || back == CardBack.Photo } }
     var currentBack by remember(back) { mutableStateOf(back) }
     val ready = !revealed && turn.value == 0f
     fun flip() {
         if (revealed || settings || turn.value != 0f) return
-        if (!endless) message = options.drawMessage(cardText)
+        if (options.mode == TrickMode.Message) message = options.drawMessage(cardText)
         revealed = true
     }
     if (ready && options[Feature.Shake]) ShakeToFlip(::flip)
@@ -115,6 +118,15 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
         if (revealed || turn.value != 0f) {
             val sound = options[Feature.Sound]
             val vibrate = options[Feature.Haptics]
+            if (shy && revealed && attempt < 2) {
+                if (sound) play(R.raw.paper)
+                if (vibrate) view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                turn.animateTo(if (attempt == 0) .24f else .43f, tween(320))
+                turn.animateTo(0f, tween(360))
+                attempt++
+                revealed = false
+                return@LaunchedEffect
+            }
             if (revealed && options[Feature.Pause]) {
                 if (sound) play(R.raw.roll)
                 lift.animateTo(1f, tween(1000))
@@ -126,6 +138,10 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
             if (sound) play(R.raw.paper)
             turn.animateTo(if (revealed) 1f else 0f, tween(380, easing = LinearOutSlowInEasing))
             lift.snapTo(0f)
+            if (shy && !revealed) {
+                attempt = 0
+                expression = (expression + 1) % Shyness.entries.size
+            }
             if (endless) {
                 turn.snapTo(0f)
                 revealed = false
@@ -149,7 +165,7 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
                 }
                 if (released == null) revealed = false
             }
-        } else if (stage && ready) Modifier.combinedClickable(
+        } else if ((stage || shy) && ready) Modifier.combinedClickable(
             interactionSource = null, indication = null, role = Role.Button,
             onClickLabel = copyText(R.string.flip), onClick = ::flip,
             onLongClickLabel = copyText(R.string.settings), onLongClick = { settings = true },
@@ -160,7 +176,10 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
             val idle = if (endless) 1f else 1f - progress
             cameraDistance = 14f * density
             val dissolve = options.effect == RevealEffect.Smoke || options.effect == RevealEffect.Pixels
-            if (dissolve) alpha = abs(1f - progress * 2f)
+            if (shy && attempt < 2) {
+                rotationY = 180f * progress
+                if (attempt == 1) translationX = width.toPx() * .085f * progress * sin(70f * progress)
+            } else if (dissolve) alpha = abs(1f - progress * 2f)
             else rotationY = 180f * (progress - if (front) 1f else 0f)
             rotationZ = idle * (1.8f * sin(phase.value * 4) - 2f)
             translationY = idle * (-width.toPx() * .18f + 5.dp.toPx() * cos(phase.value * 5))
@@ -173,7 +192,9 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
             shadowElevation = 16.dp.toPx()
         }.background(if (front && !endless) options.paper.color else Color.White), contentAlignment = Alignment.Center) {
             if (front && !endless) {
-                if (message.isBlank()) {
+                if (shy) {
+                    ShyFace(Shyness.entries[expression], phase)
+                } else if (message.isBlank()) {
                     CardText(copyText(R.string.reveal), options.ink.color, width.value * .14f)
                 } else {
                     val sizing = with(androidx.compose.ui.platform.LocalDensity.current) {
@@ -189,7 +210,7 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
                     copyText(if (endless) currentBack.title else R.string.card_back))
             }
         }
-        RevealOverlay(options.effect, turn.value, Modifier.width(width).aspectRatio(101f / 145f))
+        if (!shy || attempt == 2) RevealOverlay(options.effect, turn.value, Modifier.width(width).aspectRatio(101f / 145f))
         if (ready && !stage) {
             SettingsButton(Modifier.align(Alignment.TopEnd).displayCutoutPadding().padding(16.dp)) { settings = true }
             FlipButton(Modifier.offset(y = width * .82f).width(width * .86f), ::flip)

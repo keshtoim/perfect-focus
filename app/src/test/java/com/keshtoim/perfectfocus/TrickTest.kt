@@ -113,12 +113,36 @@ class TrickTest {
         onNodeWithContentDescription("Your card").assertIsDisplayed()
     }
 
+    private fun chooseTrick(title: String) = with(ui) {
+        onNodeWithContentDescription("Настройки").performClick()
+        onNodeWithText("Карта с надписью").performClick()
+        onNodeWithText(title).performScrollTo().performClick().assertIsSelected()
+        onNodeWithText("←").performScrollTo().performClick()
+    }
+
+    @Test fun shyReactions(): Unit = with(ui) {
+        chooseTrick("Карта, которой стыдно")
+        for ((index, face) in listOf("Прячется за ладонями", "Краснеет", "Прячется в шарф").withIndex()) {
+            repeat(3) {
+                onNodeWithContentDescription("Рубашка карты").performClick()
+                mainClock.advanceTimeBy(900)
+            }
+            onNodeWithContentDescription(face).assertIsDisplayed()
+            snapshot("shy$index")
+            onNodeWithContentDescription(face).performTouchInput { down(center) }
+            mainClock.advanceTimeBy(2000)
+            onRoot().performTouchInput { up() }
+            onNodeWithContentDescription("Рубашка карты").assertIsDisplayed()
+        }
+    }
+
     @Test fun endlessBacksAndReturnToNormal(): Unit = with(ui) {
         onNodeWithContentDescription("Настройки").performClick()
         onNode(hasSetTextAction()).performTextInput("Секрет")
-        onNodeWithText("Бесконечный фокус").performClick().assertIsOn()
+        onNodeWithText("Карта с надписью").performClick()
+        onNodeWithText("Бесконечный фокус").performClick().assertIsSelected()
         activityRule.scenario.recreate()
-        onNodeWithText("Бесконечный фокус").assertIsOn()
+        onNodeWithText("Бесконечный фокус").assertIsSelected()
         snapshot("endless_settings")
         onNodeWithText("←").performClick()
         val flip = onNodeWithContentDescription("Перевернуть")
@@ -133,6 +157,7 @@ class TrickTest {
         onNodeWithContentDescription("Настройки").performClick()
         onNodeWithContentDescription("Всевидящее око").assertIsSelected()
         onNodeWithText("Бесконечный фокус").performClick()
+        onNodeWithText("Карта с надписью").performClick()
         onNodeWithText("←").performClick()
         flip.performClick()
         mainClock.advanceTimeBy(900)

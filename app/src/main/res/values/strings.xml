@@ -50,4 +50,11 @@
     <string name="endless">Бесконечный фокус</string>
     <string name="endless_help">При каждом перевороте вместо надписи появляется другая рубашка. Выберите первую.</string>
     <string name="endless_stage">Кнопки скроются. Коснитесь карты для переворота или удерживайте её для входа в настройки.</string>
+    <string name="tricks">Фокусы</string>
+    <string name="message_trick">Карта с надписью</string>
+    <string name="shy">Карта, которой стыдно</string>
+    <string name="shy_help">Коснитесь карты трижды с паузами. Удерживайте лицо для сброса. В следующий раз карта смутится по-другому.</string>
+    <string name="hands">Прячется за ладонями</string>
+    <string name="blush">Краснеет</string>
+    <string name="scarf">Прячется в шарф</string>
 </resources>

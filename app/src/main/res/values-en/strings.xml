@@ -50,4 +50,11 @@
     <string name="endless">Endless trick</string>
     <string name="endless_help">Each flip reveals another card back instead of a message. Pick the first one.</string>
     <string name="endless_stage">Hides the buttons. Tap the card to flip or hold it to open settings.</string>
+    <string name="tricks">Tricks</string>
+    <string name="message_trick">Message card</string>
+    <string name="shy">The shy card</string>
+    <string name="shy_help">Tap the card three times, pausing between taps. Hold the face to reset. Each round brings a different reaction.</string>
+    <string name="hands">Hiding behind hands</string>
+    <string name="blush">Blushing</string>
+    <string name="scarf">Hiding in a scarf</string>
 </resources>
