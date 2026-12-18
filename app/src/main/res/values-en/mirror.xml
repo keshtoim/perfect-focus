@@ -1,0 +1,12 @@
+<resources>
+    <string name="mirror_plain">Mirror</string>
+    <string name="mirror_portrait">Framed portrait</string>
+    <string name="mirror_king">King</string>
+    <string name="mirror_jester">Jester</string>
+    <string name="mirror_consent">The mirror uses the front camera. No photos or videos are saved.</string>
+    <string name="mirror_enable">Turn on camera</string>
+    <string name="mirror_denied">Camera access denied. Allow access in app settings or try again.</string>
+    <string name="mirror_loading">Starting camera…</string>
+    <string name="mirror_unavailable">Front camera unavailable.</string>
+    <string name="mirror_retry">Try again</string>
+</resources>

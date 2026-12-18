@@ -1,0 +1,12 @@
+<resources>
+    <string name="mirror_plain">Зеркало</string>
+    <string name="mirror_portrait">Портрет в раме</string>
+    <string name="mirror_king">Король</string>
+    <string name="mirror_jester">Шут</string>
+    <string name="mirror_consent">Для отражения нужна фронтальная камера. Приложение не сохраняет фото и видео.</string>
+    <string name="mirror_enable">Включить камеру</string>
+    <string name="mirror_denied">Нет доступа к камере. Разрешите доступ в настройках приложения или попробуйте снова.</string>
+    <string name="mirror_loading">Включаем камеру…</string>
+    <string name="mirror_unavailable">Фронтальная камера недоступна.</string>
+    <string name="mirror_retry">Повторить</string>
+</resources>
