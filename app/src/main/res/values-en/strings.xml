@@ -34,6 +34,11 @@
     <string name="gallery">+ Choose a photo</string>
     <string name="loading_photo">Loading…</string>
     <string name="photo_error">Could not open this photo. Try another.</string>
+    <string name="remove_back">Remove custom back</string>
+    <string name="remove_prompt">Remove this card back from the app? The original photo will stay in your gallery.</string>
+    <string name="remove_confirm">Remove</string>
+    <string name="cancel">Cancel</string>
+    <string name="remove_error">Could not remove the card back. Try again.</string>
     <string name="animate_back">Animate card backs</string>
     <string name="effects">Flip effect</string>
     <string name="classic">Classic</string>

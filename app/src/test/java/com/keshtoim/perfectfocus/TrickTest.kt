@@ -369,14 +369,14 @@ class TrickTest {
         }
     }
 
-    @Test fun galleryBack(): Unit = with(ui) {
+    private fun uploadBack(): File = with(ui) {
         onNodeWithContentDescription("Настройки").performClick()
-        onNodeWithText("Анимация рубашек").performClick().assertIsOff()
+        onNodeWithText("Убрать свою рубашку").assertDoesNotExist()
         val source = File(activity.cacheDir, "test-back.png")
         activity.resources.openRawResource(R.drawable.back_smile).use { input ->
             source.outputStream().use { input.copyTo(it) }
         }
-        onNodeWithText("+ Фото из галереи").performClick()
+        onNodeWithText("+ Фото из галереи").performScrollTo().performClick()
         runOnIdle {
             val shadow = org.robolectric.Shadows.shadowOf(activity)
             val request = shadow.nextStartedActivityForResult
@@ -387,12 +387,59 @@ class TrickTest {
         val custom = hasContentDescription("Своя рубашка")
         waitUntil(10000) { onAllNodes(custom).fetchSemanticsNodes().isNotEmpty() }
         onNode(custom).assertIsSelected()
+        source
+    }
+
+    @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    @Test fun removeActiveBack(): Unit = with(ui) {
+        val source = uploadBack()
+        val original = source.readBytes()
+        val remove = onNodeWithText("Убрать свою рубашку")
+        remove.performScrollTo().assertIsDisplayed()
+        snapshot("custom_back_settings")
+        remove.performClick()
+        onNodeWithText("Убрать").assertIsDisplayed()
+        File("build/screens/remove_back.png").outputStream().use { stream ->
+            runOnIdle { org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView.drawToBitmap() }
+                .compress(Bitmap.CompressFormat.PNG, 100, stream)
+        }
+        onNodeWithText("Отмена").performClick()
+        onNodeWithContentDescription("Своя рубашка").assertIsSelected()
+        check(photoFile(activity).exists())
+        remove.performClick()
+        onNodeWithText("Убрать").performClick()
+        waitUntil(5000) { !photoFile(activity).exists() }
+        remove.assertDoesNotExist()
+        onNodeWithContentDescription("Своя рубашка").assertDoesNotExist()
+        onNodeWithContentDescription("Всевидящее око").assertIsSelected()
+        check(source.readBytes().contentEquals(original))
+        activityRule.scenario.recreate()
+        onNodeWithContentDescription("Всевидящее око").assertIsSelected()
+        check(activity.getSharedPreferences("appearance", 0).getString("card_back", null) == CardBack.Eye.name)
+    }
+
+    @Test fun removeInactiveBack(): Unit = with(ui) {
+        uploadBack()
+        onNodeWithContentDescription("Загадочная карта").performScrollTo().performClick()
+        onNodeWithText("EN").performScrollTo().performClick()
+        onNodeWithText("Remove custom back").performScrollTo().performClick()
+        onNodeWithText("Remove").performClick()
+        waitUntil(5000) { !photoFile(activity).exists() }
+        onNodeWithContentDescription("Custom back").assertDoesNotExist()
+        activityRule.scenario.recreate()
+        onNodeWithContentDescription("Mystery Card").assertIsSelected()
+    }
+
+    @Test fun galleryBack(): Unit = with(ui) {
+        val source = uploadBack()
+        val custom = hasContentDescription("Своя рубашка")
+        onNodeWithText("Анимация рубашек").performScrollTo().performClick().assertIsOff()
         source.delete()
         activityRule.scenario.recreate()
         waitUntil(10000) { onAllNodes(custom).fetchSemanticsNodes().isNotEmpty() }
         onNode(custom).assertIsSelected()
         onNodeWithText("Анимация рубашек").assertIsOff()
-        onNodeWithText("←").performClick()
+        onNodeWithText("←").performScrollTo().performClick()
         snapshot("photo")
     }
 

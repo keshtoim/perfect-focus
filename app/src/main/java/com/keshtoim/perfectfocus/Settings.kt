@@ -104,7 +104,7 @@ internal fun SettingsScreen(
                     }
                 }
             }
-            Gallery(options, setBack)
+            Gallery(options, back, setBack)
             Toggle(R.string.animate_back, options.animated, options::animateBack)
             Heading(R.string.table_title)
             Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -220,29 +220,70 @@ private fun TrickPicker(options: ShowOptions) {
 }
 
 @Composable
-private fun Gallery(options: ShowOptions, select: (CardBack) -> Unit) {
+private fun Gallery(options: ShowOptions, back: CardBack, select: (CardBack) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var failed by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<Int?>(null) }
+    var confirm by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) scope.launch {
             busy = true
-            failed = false
+            error = null
             try {
                 options.photo = withContext(Dispatchers.IO) { importPhoto(context, uri) }.asImageBitmap()
                 select(CardBack.Photo)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                failed = true
+                error = R.string.photo_error
             } finally { busy = false }
         }
     }
     BasicText(copyText(if (busy) R.string.loading_photo else R.string.gallery),
         Modifier.fillMaxWidth().clickable(enabled = !busy, role = Role.Button) {
-            try { picker.launch("image/*") } catch (_: android.content.ActivityNotFoundException) { failed = true }
+            try { picker.launch("image/*") } catch (_: android.content.ActivityNotFoundException) { error = R.string.photo_error }
         }.padding(vertical = 14.dp), label.copy(color = gold))
-    if (failed) BasicText(copyText(R.string.photo_error), style = label)
+    if (options.photo != null) {
+        BasicText(copyText(R.string.remove_back), Modifier.fillMaxWidth().clip(tile)
+            .clickable(enabled = !busy, role = Role.Button) { error = null; confirm = true }
+            .padding(vertical = 14.dp), label.copy(color = Color(0xffffa499)))
+    }
+    error?.let { BasicText(copyText(it), style = label) }
+    if (confirm) {
+        fun removePhoto() {
+            busy = true
+            scope.launch {
+                val deleted = withContext(Dispatchers.IO) {
+                    val file = photoFile(context)
+                    file.delete() || !file.exists()
+                }
+                if (deleted) {
+                    options.photo = null
+                    if (back == CardBack.Photo) select(CardBack.Eye)
+                } else error = R.string.remove_error
+                busy = false
+                confirm = false
+            }
+        }
+        androidx.compose.ui.window.Dialog(onDismissRequest = { if (!busy) confirm = false }) {
+            Column(Modifier.background(Color(0xff05332e), tile).border(2.dp, gold, tile)
+                .verticalScroll(rememberScrollState()).padding(18.dp)) {
+                BasicText(copyText(R.string.remove_prompt), style = label)
+                Spacer(Modifier.height(16.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (remove in listOf(false, true)) {
+                        Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(tile)
+                            .background(if (remove) Color(0xffb23040) else Color(0xff17564b))
+                            .clickable(enabled = !busy, role = Role.Button) {
+                                if (remove) removePhoto() else confirm = false
+                            }.padding(6.dp), contentAlignment = Alignment.Center) {
+                            BasicText(copyText(if (remove) R.string.remove_confirm else R.string.cancel), style = label)
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
