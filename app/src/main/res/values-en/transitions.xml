@@ -1,0 +1,16 @@
+<resources>
+    <string name="transition_fire">Fire</string>
+    <string name="transition_frost">Shattering ice</string>
+    <string name="transition_lightning">Lightning</string>
+    <string name="transition_vortex">Vortex</string>
+    <string name="transition_glitch">RGB glitch</string>
+    <string name="transition_liquid">Puddle</string>
+    <string name="transition_black_hole">Black hole</string>
+    <string name="transition_magic_dust">Magic dust</string>
+    <string name="transition_puzzle">Sliding puzzle</string>
+    <string name="transition_ghost">Ghost</string>
+    <string name="transition_fan">Fan</string>
+    <string name="transition_scroll">Scroll</string>
+    <string name="transition_scanline">Scanline</string>
+    <string name="transition_wave">Wave</string>
+</resources>

@@ -11,12 +11,32 @@ import kotlin.math.*
 import kotlin.random.Random
 
 internal enum class RevealEffect(val title: Int) {
-    Classic(R.string.classic), Pixels(R.string.pixels), Smoke(R.string.smoke), Flash(R.string.flash)
+    Classic(R.string.classic), Pixels(R.string.pixels), Smoke(R.string.smoke), Flash(R.string.flash),
+    Fire(R.string.transition_fire),
+    Frost(R.string.transition_frost),
+    Lightning(R.string.transition_lightning),
+    Vortex(R.string.transition_vortex),
+    Glitch(R.string.transition_glitch),
+    Liquid(R.string.transition_liquid),
+    BlackHole(R.string.transition_black_hole),
+    MagicDust(R.string.transition_magic_dust),
+    Puzzle(R.string.transition_puzzle),
+    Ghost(R.string.transition_ghost),
+    Fan(R.string.transition_fan),
+    Scroll(R.string.transition_scroll),
+    Scanline(R.string.transition_scanline),
+    Wave(R.string.transition_wave)
 }
+
+internal val RevealEffect.custom: Boolean
+    get() = when (this) {
+        RevealEffect.Classic, RevealEffect.Pixels, RevealEffect.Smoke, RevealEffect.Flash -> false
+        else -> true
+    }
 
 @Composable
 internal fun RevealOverlay(effect: RevealEffect, progress: Float, modifier: Modifier) {
-    if (effect == RevealEffect.Classic || progress <= 0f || progress >= 1f) return
+    if (effect.custom || effect == RevealEffect.Classic || progress <= 0f || progress >= 1f) return
     Canvas(modifier) {
         val peak = 1f - abs(progress * 2f - 1f)
         val random = Random(85)
@@ -49,7 +69,7 @@ internal fun RevealOverlay(effect: RevealEffect, progress: Float, modifier: Modi
             }
             RevealEffect.Flash -> drawCircle(Brush.radialGradient(listOf(Color.White, Color(0xffffe39c),
                 Color.Transparent), center, w), w, center, alpha = peak.pow(4))
-            RevealEffect.Classic -> Unit
+            else -> Unit
         }
     }
 }

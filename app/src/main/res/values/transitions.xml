@@ -1,0 +1,16 @@
+<resources>
+    <string name="transition_fire">Огонь</string>
+    <string name="transition_frost">Ледяные осколки</string>
+    <string name="transition_lightning">Молния</string>
+    <string name="transition_vortex">Вихрь</string>
+    <string name="transition_glitch">RGB-сбой</string>
+    <string name="transition_liquid">Лужица</string>
+    <string name="transition_black_hole">Чёрная дыра</string>
+    <string name="transition_magic_dust">Волшебная пыль</string>
+    <string name="transition_puzzle">Пятнашки</string>
+    <string name="transition_ghost">Призрак</string>
+    <string name="transition_fan">Веер</string>
+    <string name="transition_scroll">Свиток</string>
+    <string name="transition_scanline">Загрузка</string>
+    <string name="transition_wave">Волна</string>
+</resources>
