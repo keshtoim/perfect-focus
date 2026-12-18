@@ -40,6 +40,14 @@ internal enum class TrickMode(val title: Int, val help: Int? = null) {
 }
 
 internal class ShowOptions(private val prefs: SharedPreferences) {
+    var font by mutableStateOf(choice("font", PixelFont.Focus))
+        private set
+
+    fun selectFont(value: PixelFont) {
+        font = value
+        prefs.edit().putString("font", value.name).apply()
+    }
+
     var mode by mutableStateOf(choice("trick", if (prefs.getBoolean("Endless", false)) TrickMode.Endless else TrickMode.Message))
         private set
 

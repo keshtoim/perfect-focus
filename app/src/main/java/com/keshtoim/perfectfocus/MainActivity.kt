@@ -77,7 +77,7 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
         mutableStateOf(CardBack.entries.firstOrNull { it.name == saved } ?: CardBack.Eye)
     }
     var cardText by remember { mutableStateOf(prefs.getString("card_text", null).orEmpty()) }
-    val options = remember(prefs) { ShowOptions(prefs) }
+    val options = localOptions.current
     LaunchedEffect(options) {
         val photo = withContext(Dispatchers.IO) {
             photoFile(context).takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.path) }
@@ -230,7 +230,9 @@ private fun CardText(text: String, color: Color, size: Float, uppercase: Boolean
     val density = androidx.compose.ui.platform.LocalDensity.current
     BasicText(if (uppercase) text.uppercase() else text,
         Modifier.clearAndSetSemantics { contentDescription = text },
-        style = TextStyle(fontFamily = pixelFont, color = color, fontSize = with(density) { size.dp.toSp() }))
+        maxLines = 1, softWrap = false,
+        autoSize = with(density) { TextAutoSize.StepBased((size * .55f).dp.toSp(), size.dp.toSp()) },
+        style = TextStyle(fontFamily = pixelFont, color = color))
 }
 
 @Composable

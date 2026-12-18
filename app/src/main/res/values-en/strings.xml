@@ -82,4 +82,6 @@
     <string name="right_card">Right card</string>
     <string name="blank_card">Blank card</string>
     <string name="wrong_card">Should have picked this one</string>
+    <string name="font_title">Font</string>
+    <string name="font_sample">Pick a card, any card</string>
 </resources>

@@ -430,6 +430,35 @@ class TrickTest {
         onNodeWithContentDescription("Mystery Card").assertIsSelected()
     }
 
+    @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    @Test fun switchPixelFonts(): Unit = with(ui) {
+        onNodeWithContentDescription("Настройки").performClick()
+        onNodeWithText("Focus Pixel").assertIsSelected()
+        for (font in listOf(PixelFont.Medeo, PixelFont.Pixellari, PixelFont.Cyrillic, PixelFont.Focus)) {
+            onNodeWithText(font.title).performScrollTo().performClick()
+            activityRule.scenario.recreate()
+            onNodeWithText(font.title).assertIsSelected()
+            onNodeWithText("Pix Cyrillic").performScrollTo()
+            snapshot("fonts_${font.name}")
+            onNodeWithText("←").performScrollTo().performClick()
+            val flip = onNodeWithContentDescription("Перевернуть")
+            flip.assertIsDisplayed()
+            snapshot("button_${font.name}")
+            flip.performClick()
+            mainClock.advanceTimeBy(900)
+            val face = onNodeWithContentDescription("Твоя карта")
+            face.assertIsDisplayed()
+            snapshot("face_${font.name}")
+            face.performTouchInput { down(center) }
+            mainClock.advanceTimeBy(2000)
+            onRoot().performTouchInput { up() }
+            onNodeWithContentDescription("Настройки").performClick()
+        }
+        onNodeWithText("EN").performClick()
+        onNodeWithText("Font").performScrollTo().assertIsDisplayed()
+        onAllNodesWithText("Pick a card, any card").assertCountEquals(4)
+    }
+
     @Test fun galleryBack(): Unit = with(ui) {
         val source = uploadBack()
         val custom = hasContentDescription("Своя рубашка")

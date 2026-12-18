@@ -31,7 +31,8 @@ import androidx.compose.ui.unit.sp
 private val cream = Color(0xfffff4d6)
 private val gold = Color(0xffffcd64)
 private val tile = RoundedCornerShape(12.dp)
-private val label = TextStyle(color = cream, fontSize = 18.sp, lineHeight = 23.sp, fontFamily = pixelFont)
+private val symbol = TextStyle(color = cream, fontSize = 18.sp, lineHeight = 23.sp, fontFamily = PixelFont.Focus.family)
+private val label: TextStyle @Composable get() = symbol.copy(fontFamily = pixelFont)
 
 @Composable
 internal fun SettingsButton(modifier: Modifier, open: () -> Unit) {
@@ -63,7 +64,7 @@ internal fun SettingsScreen(
                 Box(Modifier.size(48.dp).clip(tile).background(Color(0xffb23040))
                     .clickable(role = Role.Button, onClickLabel = copyText(R.string.back), onClick = close),
                     contentAlignment = Alignment.Center) {
-                    BasicText("←", style = label.copy(fontSize = 26.sp))
+                    BasicText("←", style = symbol.copy(fontSize = 26.sp))
                 }
                 Spacer(Modifier.width(16.dp))
                 BasicText(copyText(R.string.settings), style = label.copy(fontSize = 28.sp, lineHeight = 34.sp))
@@ -123,7 +124,7 @@ internal fun SettingsScreen(
                         Choice(copyText(if (text) R.string.ink else R.string.paper) + ": " + copyText(paint.title), active,
                             { options.selectColor(text, paint) }) {
                             Box(Modifier.fillMaxSize().background(paint.color), contentAlignment = Alignment.Center) {
-                                if (active) BasicText("✓", style = label.copy(color = if (paint.dark) cream else Color.Black))
+                                if (active) BasicText("✓", style = symbol.copy(color = if (paint.dark) cream else Color.Black))
                             }
                         }
                     }
@@ -165,6 +166,7 @@ internal fun SettingsScreen(
                 else -> R.string.stage_help
             }),
                 style = label.copy(fontSize = 16.sp, color = Color(0xffd2e5de)))
+            FontPicker(options)
             Heading(R.string.app_icon)
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (icon in LauncherIcon.entries) {
@@ -185,13 +187,34 @@ internal fun SettingsScreen(
                             Image(painterResource(icon.art), null, Modifier.requiredSize(84.dp))
                         }
                         BasicText(copyText(icon.title), Modifier.weight(1f).padding(horizontal = 12.dp), label)
-                        if (active) BasicText("✓", style = label.copy(color = gold, fontSize = 22.sp))
+                        if (active) BasicText("✓", style = symbol.copy(color = gold, fontSize = 22.sp))
                     }
                 }
             }
             BasicText(if (failed) copyText(R.string.error_icon)
                 else copyText(R.string.delay_icon),
                 Modifier.padding(top = 16.dp), label.copy(fontSize = 16.sp, lineHeight = 21.sp, color = if (failed) gold else Color(0xffd2e5de)))
+        }
+    }
+}
+
+@Composable
+private fun FontPicker(options: ShowOptions) {
+    Heading(R.string.font_title)
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (font in PixelFont.entries) {
+            val active = options.font == font
+            Row(Modifier.fillMaxWidth().clip(tile)
+                .background(if (active) Color(0xff17564b) else Color(0xff09282a))
+                .border(2.dp, if (active) gold else Color(0xff24605a), tile)
+                .selectable(active, role = Role.RadioButton) { options.selectFont(font) }
+                .padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    BasicText(font.title, style = label.copy(fontFamily = font.family, color = if (active) gold else cream))
+                    BasicText(copyText(R.string.font_sample), style = label.copy(fontFamily = font.family, fontSize = 16.sp))
+                }
+                if (active) BasicText("✓", style = symbol.copy(color = gold))
+            }
         }
     }
 }
@@ -210,7 +233,7 @@ private fun TrickPicker(options: ShowOptions) {
                     expanded = !expanded
                 }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 BasicText(copyText(mode.title), Modifier.weight(1f), label.copy(color = if (active) gold else cream))
-                if (active) BasicText(if (expanded) "✓" else "+", style = label.copy(color = gold))
+                if (active) BasicText(if (expanded) "✓" else "+", style = symbol.copy(color = gold))
             }
         }
     }

@@ -82,4 +82,6 @@
     <string name="right_card">Правая карта</string>
     <string name="blank_card">Пустая карта</string>
     <string name="wrong_card">Надо было выбрать эту</string>
+    <string name="font_title">Шрифт</string>
+    <string name="font_sample">Выбери любую карту</string>
 </resources>
