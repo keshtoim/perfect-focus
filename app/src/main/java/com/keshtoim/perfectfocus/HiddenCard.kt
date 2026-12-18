@@ -83,13 +83,13 @@ internal fun BoxWithConstraintsScope.HiddenCard(card: Modifier, options: ShowOpt
         }, contentAlignment = Alignment.Center) {
             if (mimic && reverse) {
                 // Полотно размером со стол: при сдвиге фрагмент текстуры уезжает вместе с картой.
-                TableArt(options.table, Modifier.requiredSize(screenWidth, screenHeight), phase)
+                TableArt(options.table, Modifier.requiredSize(screenWidth, screenHeight).tableMotion(), phase)
                 Box(Modifier.matchParentSize().border(1.dp, Color.White.copy(alpha = .17f), shape)
                     .semantics { contentDescription = description })
             } else if (!mimic && hidden) {
                 Box(Modifier.matchParentSize().semantics { contentDescription = description })
             } else {
-                Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (mimic) 1f else 1f - p }) { art() }
+                Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (mimic) 1f else 1f - p }.cardMotion()) { art() }
             }
         }
     }

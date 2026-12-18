@@ -1,0 +1,10 @@
+<resources>
+    <string name="ambient_fireflies">Светлячки</string>
+    <string name="ambient_runes">Круг рун</string>
+    <string name="ambient_stardust">Звёздная пыль</string>
+    <string name="ambient_parallax">Параллакс стола</string>
+    <string name="ambient_sparks">Искры за пальцем</string>
+    <string name="ambient_glint">Блик на карте</string>
+    <string name="ambient_rain">Пиксельный дождь</string>
+    <string name="ambient_felt">Мягкое сукно</string>
+</resources>

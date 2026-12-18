@@ -34,12 +34,39 @@ internal enum class TrickMode(val title: Int, val help: Int? = null) {
     Shy(R.string.shy, R.string.shy_help),
     Gravity(R.string.gravity, R.string.gravity_help), Broken(R.string.broken, R.string.broken_help),
     Vanish(R.string.vanish, R.string.vanish_help), Chameleon(R.string.chameleon, R.string.chameleon_help),
-    Pair(R.string.two_cards, R.string.two_help);
+    Pair(R.string.two_cards, R.string.two_help),
+    Mirror(R.string.mode_mirror, R.string.help_mirror), Finger(R.string.mode_finger, R.string.help_finger),
+    Escape(R.string.mode_escape, R.string.help_escape), Pocket(R.string.mode_pocket, R.string.help_pocket);
 
-    val interactive get() = this != Message && this != Endless && this != Shy
+    val interactive get() = this != Message && this != Endless && this != Shy && this != Mirror
 }
 
 internal class ShowOptions(private val prefs: SharedPreferences) {
+    var mirror by mutableStateOf(choice("mirrorStyle", MirrorStyle.entries.first()))
+        private set
+
+    fun selectMirror(value: MirrorStyle) {
+        mirror = value
+        prefs.edit().putString("mirrorStyle", value.name).apply()
+    }
+
+    private val ambient = mutableStateMapOf<Ambient, Boolean>().apply {
+        for (item in Ambient.entries) put(item, prefs.getBoolean("ambient.${item.name}", false))
+    }
+    operator fun get(item: Ambient) = ambient.getValue(item)
+    operator fun set(item: Ambient, enabled: Boolean) {
+        ambient[item] = enabled
+        prefs.edit().putBoolean("ambient.${item.name}", enabled).apply()
+    }
+
+    var intensity by mutableFloatStateOf(prefs.getFloat("intensity", .67f))
+        private set
+
+    fun selectIntensity(value: Float) {
+        intensity = value
+        prefs.edit().putFloat("intensity", value).apply()
+    }
+
     var font by mutableStateOf(choice("font", PixelFont.Focus))
         private set
 

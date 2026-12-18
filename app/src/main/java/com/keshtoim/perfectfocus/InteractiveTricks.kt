@@ -37,6 +37,9 @@ internal fun InteractiveTrick(options: ShowOptions, back: CardBack, phase: State
             TrickMode.Broken -> BrokenCard(card, options[Feature.Shake], ::feedback, art)
             TrickMode.Vanish, TrickMode.Chameleon -> HiddenCard(card, options, phase, ::feedback, art)
             TrickMode.Pair -> TwoCards(options, phase, ::feedback, art)
+            TrickMode.Finger -> FingerCard(card, ::feedback, art)
+            TrickMode.Escape -> EscapeCard(card, ::feedback, art)
+            TrickMode.Pocket -> PocketCard(card, ::feedback, art)
             else -> error("Неизвестный интерактивный фокус")
         }
         val corner = Modifier.align(Alignment.TopEnd).displayCutoutPadding().padding(16.dp)
@@ -123,7 +126,7 @@ private fun GravityCard(screenWidth: Dp, screenHeight: Dp, width: Dp, shake: Boo
                     position += movement
                     velocity = movement * 30f
                 }
-            }.clip(RoundedCornerShape(width * .055f))) { art() }
+            }.clip(RoundedCornerShape(width * .055f)).cardMotion()) { art() }
     }
 }
 
@@ -175,6 +178,6 @@ private fun BrokenCard(card: Modifier, shake: Boolean, feedback: (Boolean) -> Un
                     drawPath(edge, Color.White, style = Stroke(w * .005f))
                 }
             }
-        }.clip(RoundedCornerShape(6))) { art() }
+        }.clip(RoundedCornerShape(6)).cardMotion()) { art() }
     }
 }

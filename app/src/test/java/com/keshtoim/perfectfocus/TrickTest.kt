@@ -26,24 +26,31 @@ class TrickTest {
         }
     }
 
+    private fun tab(title: String) {
+        ui.onNodeWithText(title).performClick().assertIsSelected()
+    }
+
     @Config(qualifiers = "w320dp-h568dp-xhdpi")
     @Test fun narrowSettings(): Unit = with(ui) {
         onNodeWithContentDescription("Настройки").performClick()
+        tab("Меню")
         onNodeWithText("Туз абсурда").performScrollTo().performClick().assertIsSelected()
         snapshot("narrow")
     }
 
     @Test fun chooseIconAndRecreate(): Unit = with(ui) {
         onNodeWithContentDescription("Настройки").performClick()
+        tab("Меню")
         onNodeWithText("Всевидящее око").assertIsSelected()
         onNodeWithText("Магическая шляпа").performScrollTo().performClick()
         runOnIdle { check(LauncherIcon.Hat.enabled(activity)) }
         activityRule.scenario.recreate()
         onNodeWithText("Магическая шляпа").assertIsSelected()
         snapshot("settings")
-        onNodeWithText("←").performScrollTo().performClick()
+        onNodeWithText("←").performClick()
         onNodeWithContentDescription("Перевернуть").assertIsDisplayed()
         onNodeWithContentDescription("Настройки").performClick()
+        tab("Меню")
         onNodeWithText("Магическая шляпа").assertIsSelected()
         runOnIdle { activity.onBackPressedDispatcher.onBackPressed() }
         onNodeWithContentDescription("Рубашка карты").assertIsDisplayed()
@@ -51,12 +58,13 @@ class TrickTest {
 
     @Test fun languageSurvivesRecreation(): Unit = with(ui) {
         onNodeWithContentDescription("Настройки").performClick()
+        tab("Меню")
         onNodeWithText("EN").performClick()
         onNodeWithText("Settings").assertIsDisplayed()
         activityRule.scenario.recreate()
         onNodeWithText("EN").assertIsSelected()
         onNodeWithText("Magic Hat").performScrollTo().assertIsDisplayed()
-        onNodeWithText("←").performScrollTo().performClick()
+        onNodeWithText("←").performClick()
         onNodeWithContentDescription("Card back").assertIsDisplayed()
         snapshot("english")
         onNodeWithContentDescription("Flip").performClick()
@@ -67,22 +75,29 @@ class TrickTest {
 
     @Test fun independentCardBack(): Unit = with(ui) {
         onNodeWithContentDescription("Настройки").performClick()
+        tab("Карта")
         onNodeWithContentDescription("Магическая шляпа").assertDoesNotExist()
         onNodeWithContentDescription("Всевидящее око").assertIsSelected()
         for ((title, file) in listOf("Загадочная карта" to "Question", "Туз абсурда" to "Smile", "Легендарная карта" to "Legend")) {
             onNodeWithContentDescription(title).performClick().assertIsSelected()
+            tab("Меню")
             onNodeWithText("Всевидящее око").assertIsSelected()
             onNodeWithText("←").performClick()
             onNodeWithContentDescription("Рубашка карты").assertIsDisplayed()
             snapshot(file)
             onNodeWithContentDescription("Настройки").performClick()
+            tab("Карта")
         }
         activityRule.scenario.recreate()
         onNodeWithContentDescription("Легендарная карта").assertIsSelected()
+        tab("Меню")
         onNodeWithText("EN").performClick()
+        tab("Card")
         onNodeWithContentDescription("Legendary Card").assertIsSelected()
         snapshot("settings_en")
+        tab("Menu")
         onNodeWithText("RU").performClick()
+        tab("Карта")
         onNodeWithContentDescription("Легендарная карта").assertIsSelected()
         snapshot("settings_ru")
     }
@@ -91,11 +106,13 @@ class TrickTest {
     @Test fun customCardText(): Unit = with(ui) {
         val message = "Я знал, что ты выберешь именно эту карту!"
         onNodeWithContentDescription("Настройки").performClick()
-        onNode(hasSetTextAction()).performTextInput(message)
+        onNode(hasSetTextAction()).performScrollTo().performTextInput(message)
+        tab("Меню")
         onNodeWithText("EN").performScrollTo().performClick()
         activityRule.scenario.recreate()
+        tab("Tricks")
         onNode(hasSetTextAction()).assertTextContains(message)
-        onNodeWithText("←").performScrollTo().performClick()
+        onNodeWithText("←").performClick()
         onNodeWithContentDescription("Flip").performClick()
         mainClock.advanceTimeBy(900)
         onNodeWithContentDescription(message).assertIsDisplayed()
@@ -104,8 +121,9 @@ class TrickTest {
 
     @Test fun clearCardText(): Unit = with(ui) {
         onNodeWithContentDescription("Настройки").performClick()
-        onNode(hasSetTextAction()).performTextInput("Туз")
+        onNode(hasSetTextAction()).performScrollTo().performTextInput("Туз")
         onNode(hasSetTextAction()).performTextClearance()
+        tab("Меню")
         onNodeWithText("EN").performClick()
         onNodeWithText("←").performClick()
         onNodeWithContentDescription("Flip").performClick()
@@ -117,7 +135,7 @@ class TrickTest {
         onNodeWithContentDescription("Настройки").performClick()
         onNodeWithText("Карта с надписью").performClick()
         onNodeWithText(title).performScrollTo().performClick().assertIsSelected()
-        onNodeWithText("←").performScrollTo().performClick()
+        onNodeWithText("←").performClick()
     }
 
     private fun frame(ms: Long) {
@@ -269,7 +287,7 @@ class TrickTest {
         onNodeWithContentDescription("Настройки").performClick()
         onNode(hasSetTextAction()).performTextInput("Секрет")
         onNodeWithText("Карта с надписью").performClick()
-        onNodeWithText("Бесконечный фокус").performClick().assertIsSelected()
+        onNodeWithText("Бесконечный фокус").performScrollTo().performClick().assertIsSelected()
         activityRule.scenario.recreate()
         onNodeWithText("Бесконечный фокус").assertIsSelected()
         snapshot("endless_settings")
@@ -284,9 +302,11 @@ class TrickTest {
             flip.assertIsDisplayed()
         }
         onNodeWithContentDescription("Настройки").performClick()
+        tab("Карта")
         onNodeWithContentDescription("Всевидящее око").assertIsSelected()
+        tab("Фокусы")
         onNodeWithText("Бесконечный фокус").performClick()
-        onNodeWithText("Карта с надписью").performClick()
+        onNodeWithText("Карта с надписью").performScrollTo().performClick()
         onNodeWithText("←").performClick()
         flip.performClick()
         mainClock.advanceTimeBy(900)
@@ -295,8 +315,9 @@ class TrickTest {
 
     @Test fun stageControls(): Unit = with(ui) {
         onNodeWithContentDescription("Настройки").performClick()
+        tab("Показ")
         onNodeWithText("Режим выступления").performScrollTo().performClick()
-        onNodeWithText("←").performScrollTo().performClick()
+        onNodeWithText("←").performClick()
         activityRule.scenario.recreate()
         onNodeWithContentDescription("Настройки").assertDoesNotExist()
         onNodeWithContentDescription("Перевернуть").assertDoesNotExist()
@@ -311,8 +332,9 @@ class TrickTest {
         back.performTouchInput { down(center) }
         mainClock.advanceTimeBy(1000)
         onRoot().performTouchInput { up() }
+        tab("Показ")
         onNodeWithText("Режим выступления").performScrollTo().assertIsOn().performClick()
-        onNodeWithText("←").performScrollTo().performClick()
+        onNodeWithText("←").performClick()
         onNodeWithContentDescription("Перевернуть").assertIsDisplayed()
     }
 
@@ -328,9 +350,10 @@ class TrickTest {
             manager.sendSensorEventToListeners(event, sensor)
         }
         onNodeWithContentDescription("Настройки").performClick()
+        tab("Показ")
         onNodeWithText("Переворот встряхиванием").performScrollTo().performClick().assertIsOn()
         check(manager.listeners.isEmpty())
-        onNodeWithText("←").performScrollTo().performClick()
+        onNodeWithText("←").performClick()
         sample(100, 29f)
         sample(140, 9f)
         onNodeWithContentDescription("Перевернуть").assertIsDisplayed()
@@ -343,17 +366,21 @@ class TrickTest {
     @Test fun effectsAndPause(): Unit = with(ui) {
         for ((index, title) in listOf("Пиксели", "Дым", "Вспышка").withIndex()) {
             onNodeWithContentDescription("Настройки").performClick()
+            tab("Эффекты")
             onNodeWithText(title).performScrollTo().performClick().assertIsSelected()
             if (index == 0) {
+                tab("Показ")
                 onNodeWithText("Пауза с барабанной дробью").performScrollTo().performClick()
                 onNodeWithText("Звуки").performScrollTo().performClick()
                 onNodeWithText("Виброотклик").performScrollTo().performClick()
                 activityRule.scenario.recreate()
+                tab("Эффекты")
                 onNodeWithText(title).assertIsSelected()
+                tab("Показ")
                 onNodeWithText("Звуки").assertIsOff()
                 onNodeWithText("Виброотклик").assertIsOff()
             }
-            onNodeWithText("←").performScrollTo().performClick()
+            onNodeWithText("←").performClick()
             onNodeWithContentDescription("Перевернуть").assertIsDisplayed()
             mainClock.autoAdvance = false
             onNodeWithContentDescription("Перевернуть").performClick()
@@ -371,6 +398,7 @@ class TrickTest {
 
     private fun uploadBack(): File = with(ui) {
         onNodeWithContentDescription("Настройки").performClick()
+        tab("Карта")
         onNodeWithText("Убрать свою рубашку").assertDoesNotExist()
         val source = File(activity.cacheDir, "test-back.png")
         activity.resources.openRawResource(R.drawable.back_smile).use { input ->
@@ -421,7 +449,9 @@ class TrickTest {
     @Test fun removeInactiveBack(): Unit = with(ui) {
         uploadBack()
         onNodeWithContentDescription("Загадочная карта").performScrollTo().performClick()
+        tab("Меню")
         onNodeWithText("EN").performScrollTo().performClick()
+        tab("Card")
         onNodeWithText("Remove custom back").performScrollTo().performClick()
         onNodeWithText("Remove").performClick()
         waitUntil(5000) { !photoFile(activity).exists() }
@@ -433,6 +463,7 @@ class TrickTest {
     @Config(qualifiers = "w320dp-h568dp-xhdpi")
     @Test fun switchPixelFonts(): Unit = with(ui) {
         onNodeWithContentDescription("Настройки").performClick()
+        tab("Меню")
         onNodeWithText("Focus Pixel").assertIsSelected()
         for (font in listOf(PixelFont.Medeo, PixelFont.Pixellari, PixelFont.Cyrillic, PixelFont.Focus)) {
             onNodeWithText(font.title).performScrollTo().performClick()
@@ -440,7 +471,7 @@ class TrickTest {
             onNodeWithText(font.title).assertIsSelected()
             onNodeWithText("Pix Cyrillic").performScrollTo()
             snapshot("fonts_${font.name}")
-            onNodeWithText("←").performScrollTo().performClick()
+            onNodeWithText("←").performClick()
             val flip = onNodeWithContentDescription("Перевернуть")
             flip.assertIsDisplayed()
             snapshot("button_${font.name}")
@@ -453,6 +484,7 @@ class TrickTest {
             mainClock.advanceTimeBy(2000)
             onRoot().performTouchInput { up() }
             onNodeWithContentDescription("Настройки").performClick()
+            tab("Меню")
         }
         onNodeWithText("EN").performClick()
         onNodeWithText("Font").performScrollTo().assertIsDisplayed()
@@ -468,29 +500,166 @@ class TrickTest {
         waitUntil(10000) { onAllNodes(custom).fetchSemanticsNodes().isNotEmpty() }
         onNode(custom).assertIsSelected()
         onNodeWithText("Анимация рубашек").assertIsOff()
-        onNodeWithText("←").performScrollTo().performClick()
+        onNodeWithText("←").performClick()
         snapshot("photo")
     }
 
     @Test fun messageListAndColors(): Unit = with(ui) {
         onNodeWithContentDescription("Настройки").performClick()
         for (item in listOf("Туз", "Дама")) {
-            onNode(hasSetTextAction()).performTextReplacement(item)
-            onNodeWithText("+ В список").performClick()
+            onNode(hasSetTextAction()).performScrollTo().performTextReplacement(item)
+            onNodeWithText("+ В список").performScrollTo().performClick()
         }
-        onNodeWithText("Случайная надпись из списка").performClick()
+        onNodeWithText("Случайная надпись из списка").performScrollTo().performClick()
+        tab("Стол")
         onNodeWithContentDescription("Тёмное дерево").performScrollTo().performClick()
+        tab("Карта")
         onNodeWithContentDescription("Лицевая сторона: Индиго").performScrollTo().performClick()
         activityRule.scenario.recreate()
         onNodeWithContentDescription("Цвет текста: Белый").assertIsSelected()
+        tab("Стол")
         onNodeWithContentDescription("Тёмное дерево").assertIsSelected()
+        tab("Фокусы")
         onNodeWithContentDescription("Удалить: Дама").performScrollTo().performClick()
         onNodeWithText("Случайная надпись из списка").assertIsOn()
-        onNodeWithText("←").performScrollTo().performClick()
+        onNodeWithText("←").performClick()
         onNodeWithContentDescription("Перевернуть").performClick()
         mainClock.advanceTimeBy(900)
         onNodeWithContentDescription("Туз").assertIsDisplayed()
         snapshot("wood")
+    }
+
+    private fun russian(id: Int): String {
+        val config = android.content.res.Configuration(ui.activity.resources.configuration)
+        config.setLocale(java.util.Locale.forLanguageTag("ru"))
+        return ui.activity.createConfigurationContext(config).getString(id)
+    }
+
+    @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    @Test fun tableEffectsSurviveRestart(): Unit = with(ui) {
+        onNodeWithContentDescription("Настройки").performClick()
+        snapshot("trick_tab")
+        tab("Стол")
+        onNodeWithText("100%").performClick()
+        check(Ambient.entries.size == 8)
+        for (item in Ambient.entries) {
+            onNodeWithText(russian(item.title)).performScrollTo().assertIsOff().performClick()
+        }
+        activityRule.scenario.recreate()
+        for (item in Ambient.entries) onNodeWithText(russian(item.title)).assertIsOn()
+        onNodeWithText("100%").performScrollTo().assertIsSelected()
+        snapshot("room_tab")
+        onNodeWithText("←").performClick()
+        mainClock.autoAdvance = false
+        onRoot().performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(60f, 30f)) }
+        frame(180)
+        snapshot("ambient")
+        onRoot().performTouchInput { up() }
+        onNodeWithContentDescription("Перевернуть").performClick()
+        frame(960)
+        onNodeWithContentDescription("Твоя карта").assertIsDisplayed()
+        mainClock.autoAdvance = true
+    }
+
+    @Config(qualifiers = "w320dp-h568dp-xhdpi")
+    @Test fun transitionGallery(): Unit = with(ui) {
+        val effects = RevealEffect.entries.filter { it.custom }
+        check(effects.size == 14)
+        for (effect in effects) {
+            onNodeWithContentDescription("Настройки").performClick()
+            tab("Эффекты")
+            onNodeWithText(russian(effect.title)).performScrollTo().performClick().assertIsSelected()
+            if (effect == effects.first()) snapshot("flip_tab")
+            onNodeWithText("←").performClick()
+            onNodeWithContentDescription("Перевернуть").assertIsDisplayed()
+            mainClock.autoAdvance = false
+            onNodeWithContentDescription("Перевернуть").performClick()
+            frame(304)
+            snapshot("transition_${effect.name}")
+            frame(680)
+            onNodeWithContentDescription("Твоя карта").assertIsDisplayed()
+            mainClock.autoAdvance = true
+            activityRule.scenario.recreate()
+        }
+    }
+
+    @Test fun mirrorChoices(): Unit = with(ui) {
+        onNodeWithContentDescription("Настройки").performClick()
+        onNodeWithText("Карта с надписью").performClick()
+        onNodeWithText("Зеркальная карта").performScrollTo().performClick()
+        check(MirrorStyle.entries.size == 4)
+        for (style in MirrorStyle.entries) {
+            onNodeWithText(russian(style.title)).performScrollTo().performClick().assertIsSelected()
+        }
+        activityRule.scenario.recreate()
+        onNodeWithText(russian(MirrorStyle.entries.last().title)).assertIsSelected()
+        snapshot("mirror_tab")
+        onNodeWithText("←").performClick()
+        onNodeWithContentDescription("Перевернуть").performClick()
+        mainClock.advanceTimeBy(980)
+        onNodeWithContentDescription("Твоя карта").assertDoesNotExist()
+        snapshot("mirror_prompt")
+        onNodeWithText("Фронтальная камера недоступна.").assertIsDisplayed()
+    }
+
+    @Test fun fingerHideAndRestore(): Unit = with(ui) {
+        chooseTrick("Карта под пальцем")
+        val card = onNodeWithContentDescription("Рубашка карты")
+        card.assertIsDisplayed()
+        mainClock.autoAdvance = false
+        onRoot().performTouchInput { down(center) }
+        frame(1300)
+        snapshot("finger")
+        onRoot().performTouchInput { up() }
+        frame(480)
+        card.assertDoesNotExist()
+        onRoot().performTouchInput { click(center) }
+        frame(850)
+        card.assertIsDisplayed()
+        mainClock.autoAdvance = true
+    }
+
+    @Test fun catchAndReplay(): Unit = with(ui) {
+        chooseTrick("Побег с экрана")
+        val card = onNodeWithContentDescription("Рубашка карты")
+        mainClock.autoAdvance = false
+        activityRule.scenario.recreate()
+        frame(1100)
+        card.assertIsDisplayed()
+        snapshot("eyes")
+        onRoot().performTouchInput { down(center) }
+        mainClock.advanceTimeBy(5200)
+        card.assertIsDisplayed()
+        onRoot().performTouchInput { up() }
+        frame(2220)
+        snapshot("runner")
+        frame(2000)
+        card.assertDoesNotExist()
+        onRoot().performTouchInput { click(center) }
+        frame(180)
+        card.assertIsDisplayed()
+        mainClock.autoAdvance = true
+    }
+
+    @Test fun portalAndReturn(): Unit = with(ui) {
+        chooseTrick("Карманное измерение")
+        val card = onNodeWithContentDescription("Рубашка карты")
+        val width = card.fetchSemanticsNode().boundsInRoot.width
+        mainClock.autoAdvance = false
+        onRoot().performTouchInput { click(center) }
+        frame(810)
+        check(card.fetchSemanticsNode().boundsInRoot.width < width * .6f)
+        snapshot("portal")
+        onRoot().performTouchInput { click(center) }
+        frame(1100)
+        check(card.fetchSemanticsNode().boundsInRoot.width >= width * .99f)
+        snapshot("entered")
+        onRoot().performTouchInput { down(center) }
+        frame(1100)
+        onRoot().performTouchInput { up() }
+        frame(160)
+        card.assertIsDisplayed()
+        mainClock.autoAdvance = true
     }
 
     @Test fun revealedCardFloats(): Unit = with(ui) {

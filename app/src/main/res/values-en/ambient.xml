@@ -1,0 +1,10 @@
+<resources>
+    <string name="ambient_fireflies">Fireflies</string>
+    <string name="ambient_runes">Rune circle</string>
+    <string name="ambient_stardust">Stardust</string>
+    <string name="ambient_parallax">Table parallax</string>
+    <string name="ambient_sparks">Spark trail</string>
+    <string name="ambient_glint">Card glint</string>
+    <string name="ambient_rain">Pixel rain</string>
+    <string name="ambient_felt">Soft felt</string>
+</resources>

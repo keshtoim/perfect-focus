@@ -75,7 +75,7 @@ internal fun BoxWithConstraintsScope.TwoCards(options: ShowOptions, phase: State
                     shadowElevation = 8.dp.toPx()
                     shape = RoundedCornerShape(6)
                     clip = true
-                }.background(options.paper.color), contentAlignment = Alignment.Center) {
+                }.cardMotion().background(options.paper.color), contentAlignment = Alignment.Center) {
                 if (!face) art()
                 else if (!chosen) BasicText(copyText(R.string.wrong_card), Modifier.padding(width * .08f),
                     style = TextStyle(fontFamily = pixelFont, color = options.ink.color,

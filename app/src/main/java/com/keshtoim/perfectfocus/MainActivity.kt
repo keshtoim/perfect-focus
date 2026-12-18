@@ -98,13 +98,20 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
     val phase = rememberInfiniteTransition(label = "Стол").animateFloat(
         0f, 2f * PI.toFloat(), infiniteRepeatable(tween(18000, easing = LinearEasing)), label = "Волна"
     )
-    if (options.mode.interactive) {
-        Box(Modifier.fillMaxSize()) {
-            TableArt(options.table, Modifier.fillMaxSize(), phase)
+    Atmosphere(phase) {
+        val table = Modifier.fillMaxSize().tableMotion()
+        TableArt(options.table, table, phase)
+        if (options.mode.interactive) {
             InteractiveTrick(options, back, phase, play) { settings = true }
+        } else {
+            FlipTrick(options, back, cardText, phase, play) { settings = true }
         }
-        return
     }
+}
+
+@Composable
+private fun FlipTrick(options: ShowOptions, back: CardBack, cardText: String, phase: State<Float>,
+                      play: (Int) -> Unit, openSettings: () -> Unit) {
     var revealed by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     val turn = remember { Animatable(0f) }
@@ -115,9 +122,10 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
     var expression by remember { mutableIntStateOf(0) }
     val backs = remember(back) { CardBack.entries.filter { it != CardBack.Photo || back == CardBack.Photo } }
     var currentBack by remember(back) { mutableStateOf(back) }
+    val nextBack = backs[(backs.indexOf(currentBack) + 1) % backs.size]
     val ready = !revealed && turn.value == 0f
     fun flip() {
-        if (revealed || settings || turn.value != 0f) return
+        if (revealed || turn.value != 0f) return
         if (options.mode == TrickMode.Message) message = options.drawMessage(cardText)
         revealed = true
     }
@@ -144,7 +152,7 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
             if (revealed && sound) play(R.raw.snap)
             if (vibrate) view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             turn.animateTo(.5f, tween(310, easing = FastOutLinearInEasing))
-            if (endless) currentBack = backs[(backs.indexOf(currentBack) + 1) % backs.size]
+
             if (sound) play(R.raw.paper)
             turn.animateTo(if (revealed) 1f else 0f, tween(380, easing = LinearOutSlowInEasing))
             lift.snapTo(0f)
@@ -153,14 +161,14 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
                 expression = (expression + 1) % Shyness.entries.size
             }
             if (endless) {
+                currentBack = nextBack
                 turn.snapTo(0f)
                 revealed = false
             }
             if (vibrate) view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         }
     }
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xff05332e)), contentAlignment = Alignment.Center) {
-        TableArt(options.table, Modifier.fillMaxSize(), phase)
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val width = minOf(maxWidth * .71f, maxHeight * .42f, 340.dp)
         val front = turn.value >= .5f
         val hold = if (!endless && revealed && turn.value == 1f) Modifier.pointerInput(Unit) {
@@ -175,7 +183,7 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
         } else if ((stage || shy) && ready) Modifier.combinedClickable(
             interactionSource = null, indication = null, role = Role.Button,
             onClickLabel = copyText(R.string.flip), onClick = ::flip,
-            onLongClickLabel = copyText(R.string.settings), onLongClick = { settings = true },
+            onLongClickLabel = copyText(R.string.settings), onLongClick = openSettings,
             hapticFeedbackEnabled = options[Feature.Haptics]
         ) else Modifier
         Box(Modifier.width(width).aspectRatio(101f / 145f).then(hold).graphicsLayer {
@@ -187,7 +195,7 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
                 rotationY = 180f * progress
                 if (attempt == 1) translationX = width.toPx() * .085f * progress * sin(70f * progress)
             } else if (dissolve) alpha = abs(1f - progress * 2f)
-            else rotationY = 180f * (progress - if (front) 1f else 0f)
+            else if (!options.effect.custom) rotationY = 180f * (progress - if (front) 1f else 0f)
             rotationZ = (1f + .8f * idle) * sin(phase.value * 4) - 2f * idle
             translationY = 5.dp.toPx() * cos(phase.value * 5) - idle * width.toPx() * .18f
             val raised = lift.value * (1f - progress)
@@ -197,29 +205,39 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
             shape = RoundedCornerShape(width * .055f)
             clip = true
             shadowElevation = 16.dp.toPx()
-        }.background(if (front && !endless) options.paper.color else Color.White), contentAlignment = Alignment.Center) {
-            if (front && !endless) {
-                if (shy) {
-                    ShyFace(Shyness.entries[expression], phase)
-                } else if (message.isBlank()) {
-                    CardText(copyText(R.string.reveal), options.ink.color, width.value * .14f)
-                } else {
-                    val sizing = with(androidx.compose.ui.platform.LocalDensity.current) {
-                        TextAutoSize.StepBased((width * .04f).toSp(), (width * .14f).toSp())
-                    }
-                    BasicText(message, Modifier.padding(width * .06f)
-                        .clearAndSetSemantics { contentDescription = message },
-                        style = TextStyle(fontFamily = pixelFont, color = options.ink.color, textAlign = TextAlign.Center),
-                        autoSize = sizing)
+        }.cardMotion(), contentAlignment = Alignment.Center) {
+            val effect = if (shy && attempt < 2) RevealEffect.Classic else options.effect
+            TransitionCard(effect, turn.value, front, backContent = {
+                Box(Modifier.fillMaxSize().background(Color.White)) {
+                    CardArt(currentBack, options.photo, phase, options.animated,
+                        copyText(if (endless) currentBack.title else R.string.card_back))
                 }
-            } else {
-                CardArt(currentBack, options.photo, phase, options.animated,
-                    copyText(if (endless) currentBack.title else R.string.card_back))
-            }
+            }, faceContent = {
+                Box(Modifier.fillMaxSize().background(if (endless) Color.White else options.paper.color),
+                    contentAlignment = Alignment.Center) {
+                    if (endless) {
+                        CardArt(nextBack, options.photo, phase, options.animated, copyText(nextBack.title))
+                    } else if (options.mode == TrickMode.Mirror) {
+                        if (turn.value == 1f) MirrorCard(options.mirror)
+                    } else if (shy) {
+                        ShyFace(Shyness.entries[expression], phase)
+                    } else if (message.isBlank()) {
+                        CardText(copyText(R.string.reveal), options.ink.color, width.value * .14f)
+                    } else {
+                        val sizing = with(androidx.compose.ui.platform.LocalDensity.current) {
+                            TextAutoSize.StepBased((width * .04f).toSp(), (width * .14f).toSp())
+                        }
+                        BasicText(message, Modifier.padding(width * .06f)
+                            .clearAndSetSemantics { contentDescription = message },
+                            style = TextStyle(fontFamily = pixelFont, color = options.ink.color, textAlign = TextAlign.Center),
+                            autoSize = sizing)
+                    }
+                }
+            })
         }
         if (!shy || attempt == 2) RevealOverlay(options.effect, turn.value, Modifier.width(width).aspectRatio(101f / 145f))
         if (ready && !stage) {
-            SettingsButton(Modifier.align(Alignment.TopEnd).displayCutoutPadding().padding(16.dp)) { settings = true }
+            SettingsButton(Modifier.align(Alignment.TopEnd).displayCutoutPadding().padding(16.dp), openSettings)
             FlipButton(Modifier.offset(y = width * .82f).width(width * .86f), ::flip)
         }
     }

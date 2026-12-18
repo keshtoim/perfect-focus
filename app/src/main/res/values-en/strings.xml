@@ -84,4 +84,22 @@
     <string name="wrong_card">Should have picked this one</string>
     <string name="font_title">Font</string>
     <string name="font_sample">Pick a card, any card</string>
+    <string name="mode_mirror">Mirror card</string>
+    <string name="help_mirror">Flip the card and enable the front camera. No video is saved. Hold the card to close the mirror.</string>
+    <string name="frame_style">Mirror style</string>
+    <string name="mode_finger">Under your finger</string>
+    <string name="help_finger">Press and slowly slide over the card. Lift your finger to hide the last piece. Tap again to restore it.</string>
+    <string name="mode_escape">Great escape</string>
+    <string name="help_escape">Hold the card to catch it. Release it to let it run. Tap the table once it escapes.</string>
+    <string name="mode_pocket">Pocket dimension</string>
+    <string name="help_pocket">Tap to open a portal. Tilt or drag to look inside. Tap again to enter. Hold to return.</string>
+    <string name="tab_card">Card</string>
+    <string name="tab_room">Table</string>
+    <string name="tab_flip">Effects</string>
+    <string name="tab_show">Show</string>
+    <string name="tab_app">Menu</string>
+    <string name="choose_mode">Choose a trick</string>
+    <string name="room_fx">Table effects</string>
+    <string name="room_power">Intensity</string>
+    <string name="own_motion">This trick has its own animation. Your selection will be used for tricks that flip the card.</string>
 </resources>

@@ -84,4 +84,22 @@
     <string name="wrong_card">Надо было выбрать эту</string>
     <string name="font_title">Шрифт</string>
     <string name="font_sample">Выбери любую карту</string>
+    <string name="mode_mirror">Зеркальная карта</string>
+    <string name="help_mirror">Переверните карту и включите фронтальную камеру. Видео не сохраняется. Удерживайте карту, чтобы закрыть зеркало.</string>
+    <string name="frame_style">Оформление зеркала</string>
+    <string name="mode_finger">Карта под пальцем</string>
+    <string name="help_finger">Прижмите карту пальцем и медленно ведите по ней. Отпустите, чтобы убрать последний кусочек. Коснитесь ещё раз для восстановления.</string>
+    <string name="mode_escape">Побег с экрана</string>
+    <string name="help_escape">Поймайте карту пальцем. Отпустите, и она побежит дальше. Если убежала, коснитесь стола.</string>
+    <string name="mode_pocket">Карманное измерение</string>
+    <string name="help_pocket">Коснитесь карты, чтобы открыть портал. Наклоните телефон или проведите пальцем, чтобы заглянуть внутрь. Нажмите ещё раз для перехода. Удерживайте для возврата.</string>
+    <string name="tab_card">Карта</string>
+    <string name="tab_room">Стол</string>
+    <string name="tab_flip">Эффекты</string>
+    <string name="tab_show">Показ</string>
+    <string name="tab_app">Меню</string>
+    <string name="choose_mode">Выберите фокус</string>
+    <string name="room_fx">Эффекты стола</string>
+    <string name="room_power">Интенсивность</string>
+    <string name="own_motion">В этом фокусе своя анимация. Выбранный эффект сохранится для фокусов с переворотом.</string>
 </resources>
