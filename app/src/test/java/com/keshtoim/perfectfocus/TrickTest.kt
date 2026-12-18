@@ -493,6 +493,23 @@ class TrickTest {
         snapshot("wood")
     }
 
+    @Test fun revealedCardFloats(): Unit = with(ui) {
+        mainClock.autoAdvance = false
+        activityRule.scenario.recreate()
+        frame(160)
+        onNodeWithContentDescription("Перевернуть").performClick()
+        frame(1100)
+        val face = onNodeWithContentDescription("Твоя карта")
+        face.assertIsDisplayed()
+        val positions = (0..2).map { index ->
+            frame(480)
+            snapshot("floating$index")
+            face.fetchSemanticsNode().boundsInRoot.center.y
+        }
+        mainClock.autoAdvance = true
+        check(positions.max() - positions.min() > 2f) { positions }
+    }
+
     @Test fun flipAndReset(): Unit = with(ui) {
         val button = onNodeWithContentDescription("Перевернуть")
         val back = onNodeWithContentDescription("Рубашка карты")

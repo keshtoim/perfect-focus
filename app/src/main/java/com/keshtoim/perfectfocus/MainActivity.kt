@@ -188,8 +188,8 @@ private fun Trick(language: String, setLanguage: (String) -> Unit, play: (Int) -
                 if (attempt == 1) translationX = width.toPx() * .085f * progress * sin(70f * progress)
             } else if (dissolve) alpha = abs(1f - progress * 2f)
             else rotationY = 180f * (progress - if (front) 1f else 0f)
-            rotationZ = idle * (1.8f * sin(phase.value * 4) - 2f)
-            translationY = idle * (-width.toPx() * .18f + 5.dp.toPx() * cos(phase.value * 5))
+            rotationZ = (1f + .8f * idle) * sin(phase.value * 4) - 2f * idle
+            translationY = 5.dp.toPx() * cos(phase.value * 5) - idle * width.toPx() * .18f
             val raised = lift.value * (1f - progress)
             translationY -= width.toPx() * .12f * raised
             scaleX = 1f + .09f * sin(PI.toFloat() * progress) + .08f * raised

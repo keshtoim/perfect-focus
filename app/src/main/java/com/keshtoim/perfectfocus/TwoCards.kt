@@ -22,9 +22,11 @@ import androidx.compose.ui.unit.dp
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.cos
+import kotlin.math.sin
 
 @Composable
-internal fun BoxWithConstraintsScope.TwoCards(options: ShowOptions, feedback: (Boolean) -> Unit, art: @Composable () -> Unit) {
+internal fun BoxWithConstraintsScope.TwoCards(options: ShowOptions, phase: State<Float>, feedback: (Boolean) -> Unit, art: @Composable () -> Unit) {
     val width = minOf(maxWidth * .42f, maxHeight * .49f, 270.dp)
     val fontSize = with(LocalDensity.current) { (width * .15f).toSp() }
     var selected by remember { mutableIntStateOf(-1) }
@@ -67,7 +69,9 @@ internal fun BoxWithConstraintsScope.TwoCards(options: ShowOptions, feedback: (B
                 .graphicsLayer {
                     cameraDistance = 14f * density
                     rotationY = 180f * (progress - if (face) 1f else 0f)
-                    rotationZ = (if (index == 0) -3f else 3f) * (1f - progress)
+                    val wave = phase.value * 5f + index * 1.4f
+                    translationY = 4.dp.toPx() * cos(wave) * progress
+                    rotationZ = (if (index == 0) -3f else 3f) * (1f - progress) + sin(wave) * progress
                     shadowElevation = 8.dp.toPx()
                     shape = RoundedCornerShape(6)
                     clip = true
