@@ -8,7 +8,7 @@
 > — А можно я передумаю?<br>
 > — Да хоть сейчас.
 
-**Perfect Focus** — восемь карточных фокусов для Android. Телефон берёт на себя всю техническую часть. Ваша задача — не заржать раньше времени.
+**Perfect Focus** — 12 карточных фокусов для Android. Телефон берёт на себя всю техническую часть. Ваша задача — не заржать раньше времени.
 
 ![Четыре рубашки карты в Perfect Focus](docs/cards.png)
 
@@ -30,9 +30,23 @@
 
 </details>
 
-### Остальные семь фокусов
+### Четыре новых фокуса
 
-Нажмите **шестерёнку → Фокусы → название текущего фокуса**. Откроется список. Приложение запомнит выбор.
+Нажмите **шестерёнку → Фокусы → название текущего фокуса**. Выберите фокус и нажмите **←**, чтобы вернуться к столу. Приложение запомнит выбор.
+
+| Побег с экрана | Карта под пальцем | Карманное измерение | Зеркальная карта |
+|:---:|:---:|:---:|:---:|
+| ![Карта оглядывается перед побегом](docs/escape.webp) | ![Под пальцем остался кружок рубашки](docs/finger.webp) | ![Внутри карты виден другой стол с маленькой картой](docs/pocket.webp) | ![Выбор оформления зеркала: выбран «Шут»](docs/mirror.webp) |
+
+**Побег с экрана.** «Подержи карту, я на секунду». Она оглянется, встанет на ребро и убежит на собственных ногах. Прижмите её пальцем, чтобы остановить. Отпустите, и она продолжит побег. Опоздали? Коснитесь пустого стола, чтобы дать зрителю ещё один шанс.
+
+**Карта под пальцем.** Попросите зрителя прижать карту к столу и медленно вести по ней пальцем. Рубашка сожмётся до крошечного кружка прямо под пальцем. Когда зритель поднимет палец, исчезнет и кружок. Коснитесь стола, чтобы вернуть карту.
+
+**Карманное измерение.** Коснитесь карты. Внутри откроется окно на другой стол, а на нём лежит ещё одна карта. Наклоняйте телефон или ведите пальцем по экрану, чтобы заглянуть за край окна. Коснитесь ещё раз, и новый стол займёт весь экран. Можно идти дальше, карта за картой. Чтобы вернуться к исходному столу, удерживайте палец на экране.
+
+**Зеркальная карта.** «Сейчас покажу, кто выбрал карту». На вкладке **Фокусы** выберите оформление: **Зеркало**, **Портрет в раме**, **Король** или **Шут**. Поверните экран к зрителю и нажмите **Перевернуть**. Вместо надписи он увидит своё пиксельное отражение. Для первого показа заранее нажмите **Включить камеру** и разрешите доступ к фронтальной камере. Видео не сохраняется. Удерживайте карту секунду, чтобы закрыть зеркало.
+
+### Ещё семь фокусов
 
 | Фокус | Что делать |
 |---|---|
@@ -46,7 +60,7 @@
 
 ### Что делать, если пропала шестерёнка
 
-**Режим выступления** скрывает кнопки. В первых трёх фокусах (надпись, бесконечный, стеснительная карта) касайтесь рубашки для переворота и удерживайте её для входа в настройки. Если видна лицевая сторона, сначала удерживайте её одну секунду. В остальных пяти фокусах удерживайте **правый верхний угол экрана**.
+**Режим выступления** скрывает кнопки. В фокусах «Карта с надписью», «Бесконечный фокус», «Карта, которой стыдно» и «Зеркальная карта» коснитесь рубашки для переворота или удерживайте её для входа в настройки. Если видна лицевая сторона, сначала удерживайте её одну секунду. Во всех остальных фокусах удерживайте **правый верхний угол экрана**.
 
 ### Технический райдер
 
@@ -60,12 +74,12 @@
 > “Can I change my mind?”<br>
 > “Take your time. I’m very good at this.”
 
-**Perfect Focus** puts eight card tricks on your Android phone. The phone handles the sleight of hand. You handle the straight face.
+**Perfect Focus** puts 12 card tricks on your Android phone. The phone handles the sleight of hand. You handle the straight face.
 
 ### First show: Message card
 
 1. Install the APK from the [latest release](https://github.com/keshtoim/perfect-focus/releases/latest) and open the app.
-2. Tap the gear and choose **EN**. Ask someone to think of a card. Yes, even a joker. You’re feeling confident.
+2. Tap the gear, open **Меню** (Menu), choose **EN** and tap **←**. Ask someone to think of a card. Yes, even a joker. You’re feeling confident.
 3. Show them the phone. Let the silence get a little uncomfortable. Tap **Flip**.
 4. Maintain eye contact. Resist the urge to explain.
 
@@ -80,9 +94,23 @@ Hold the face of the card for one second to reset. For best results, find a new 
 
 </details>
 
-### Seven more tricks
+### Four new tricks
 
-Tap the **gear**, then tap the current trick under **Tricks** to open the list. The app remembers your choice.
+Tap the **gear**, then tap the current trick under **Tricks**. Pick a trick and tap **←** to return to the table. The app remembers your choice.
+
+| Great escape | Under your finger | Pocket dimension | Mirror card |
+|:---:|:---:|:---:|:---:|
+| ![The card looks around before running off](docs/escape.webp) | ![A tiny circle of the card back remains under your finger](docs/finger.webp) | ![A smaller card on a second table inside the first card](docs/pocket.webp) | ![Mirror styles with Jester selected](docs/mirror.webp) |
+
+**Great escape.** “Hold this card for a second.” It looks around, turns sideways, sprouts legs and makes a run for it. Pin it down with a finger to stop it. Lift your finger and off it goes again. Too late? Tap the empty table for another shot.
+
+**Under your finger.** Ask someone to press down on the card and slowly slide their finger across it. The card shrinks to a tiny circle under their fingertip. When they lift their finger, the last little piece disappears. Tap the table to bring the card back.
+
+**Pocket dimension.** Tap the card to open a window onto another table. There’s a smaller card on it. Tilt the phone or drag a finger across the screen to peek around the edges. Tap again to step through. The new table fills the screen, and you can keep going, one card at a time. Press and hold to return to the original table.
+
+**Mirror card.** “I’ll show you who picked the card.” Under **Tricks**, choose **Mirror**, **Framed portrait**, **King** or **Jester**. Face the screen toward your spectator and tap **Flip**. Their pixelated reflection appears on the card. Before your first show, try it yourself: tap **Turn on camera** when prompted and allow access to the front camera. No video is saved. Hold the card for one second to close the mirror.
+
+### Seven more tricks
 
 | Trick | How to perform it |
 |---|---|
@@ -96,7 +124,7 @@ Tap the **gear**, then tap the current trick under **Tricks** to open the list. 
 
 ### Where did the gear go?
 
-**Performance mode** hides the buttons. In Message card, Endless trick and The shy card, tap the back to flip or hold it to open settings. If the face is showing, hold it for one second first. In the other five tricks, hold the **top right corner of the screen**.
+**Performance mode** hides the buttons. In Message card, Endless trick, The shy card and Mirror card, tap the back to flip or hold it to open settings. If the face is showing, hold it for one second first. In all other tricks, hold the **top right corner of the screen**.
 
 ### Equipment
 
